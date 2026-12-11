@@ -1,0 +1,5 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  // Agente principal del repositorio. Los subagentes viven en .opencode/agents/.
+  "default_agent": "orchestrator"
+}
