@@ -1,0 +1,159 @@
+# ADR-001: Stack técnico del Sistema de registro de tutorías de pasantías (Núcleo Turén)
+
+**Estado:** Aceptada para la rama principal, con decisiones abiertas del ERS pendientes.
+
+**Fecha:** 20/12/2026 (fecha actual del entorno; no es un requisito del ERS).
+
+**Zona horaria:** UTC-04:00 (hora estándar de Venezuela).
+
+**Documento relacionado:** `ERS.md`.
+
+## 1. Resumen ejecutivo
+
+El principio rector de este ADR es **datos soberanos, capa delgada**: los datos son el activo que debe sobrevivir 10–20 años y la aplicación es una capa delgada sobre un esquema SQL explícito. La elección de tecnología se subordina a que el esquema, las vistas y las reglas de negocio puedan conservarse y consultarse incluso si la interfaz o el empaquetado cambian con el tiempo.
+
+El stack aprobado es: **Python + uv + Tkinter/ttk + SQLite + openpyxl en modo `read_only` + ruff/typecheck/pytest + PyInstaller `--onedir`**.
+
+El contexto operativo es conservador: unas **3 personas internas** del área, unos **100 estudiantes proyectados para el periodo I-2027** y hardware modesto: **Windows 10, Intel Celeron ~1 GHz y 4 GB de RAM**. Las decisiones se toman para que arranque, consulta y migración sean viables en ese equipo sin servicio de base de datos ni navegador.
+
+Aclaración importante: **RNF-09 deja el rendimiento sin especificar** (tiempos de respuesta y concurrencia: «No especificado en las fuentes»). Por ello **no se inventan métricas** de respuesta, concurrencia ni consumo: las decisiones se justifican por criterios cualitativos (arranque, huella de memoria, ausencia de servicios) y no por cifras no registradas en el ERS.
+
+## 2. Tabla del stack aprobado
+
+| Componente | Elección | Alternativa descartada | Motivo principal |
+|---|---|---|---|
+| Lenguaje y entorno | Python 3.13/3.14; evitar 3.15 sin validar en las máquinas destino | Python 3.15 sin validación previa en el equipo destino | Las versiones intermedias son las que pueden probarse en el Celeron/4 GB; 3.15 no se adopta sin evidencia en destino (RNF-09, RNF-10). |
+| Gestión de dependencias | `uv` | `pip` + `venv`; Poetry | Entorno reproducible y ligero, con menos ceremonia que Poetry en un equipo con pocas personas. |
+| Interfaz | Tkinter/ttk; prototipo `a.py` en la raíz, verificado con `ttk.Treeview`, tema `vista` con *fallback*, fuente Segoe UI con *fallback* y sin emisión de PDF | PyQt/wxPython; Web/Electron | Está en la biblioteca estándar, evita navegador y servidor y ya fue validado en el prototipo (RF-07, RF-08, RF-09, RF-14, RNF-01). |
+| Base de datos | SQLite con `schema.sql` explícito, `PRAGMA foreign_keys = ON`, WAL, vistas estables y respaldos atómicos | PostgreSQL/MySQL | Un solo archivo, sin servicio ni administración; el esquema y las vistas son el contrato durable (RF-01 a RF-06, RF-19, RF-20, RN-01..RN-10, RNF-06). |
+| Excel / migración | `openpyxl` con `read_only=True`; sin `pandas` en *runtime* | `pandas` en *runtime* | Lectura por *streaming* con bajo consumo de RAM frente a `pandas`, en un equipo de 4 GB (RF-13); sujeto a RA-9 pendiente. |
+| Calidad | `ruff`, `mypy`/`pyright`, `pytest` | Sin herramientas de calidad o verificación manual | Se ejecutan en desarrollo, no en el equipo destino; detectan errores antes del despliegue sin cargar la máquina del usuario. |
+| Validación | `dataclasses` y validadores puros; `pydantic` solo si se acepta el *trade-off* de arranque | `pydantic` por defecto | Los validadores puros no añaden costo de importación/arranque en el Celeron; `pydantic` queda como opción condicionada (RF-06, RF-07, RF-09, RN-02, RN-04, RN-05). |
+| Empaquetado | PyInstaller `--onedir`; evitar `--onefile` y *runtimes* web embebidos | PyInstaller `--onefile`; Electron/*runtimes* web | Arranque más rápido y actualización más sencilla en Celeron; sin navegador ni servidor (RF-14, RNF-01, RNF-09). |
+
+## 3. Justificación por decisión
+
+### 3.1 Python y uv
+
+La combinación Python + `uv` busca un entorno reproducible y ligero: la misma resolución de dependencias puede reconstruirse en desarrollo y en el equipo destino sin arrastrar una herramienta pesada. Frente a `pip` + `venv`, `uv` reduce la ceremonia de creación y sincronización; frente a Poetry, evita una capa de configuración adicional para un equipo de unas 3 personas.
+
+Se adopta **Python 3.13/3.14** y se evita **3.15 sin validar en las máquinas destino**: en un Intel Celeron ~1 GHz con 4 GB de RAM, cualquier cambio de versión debe comprobarse antes de prometerse. Como **RNF-09 no especifica rendimiento** y **RNF-10 deja freq/recuperación/contraseñas/auditoría/disponibilidad y soporte sin especificar**, no se fijan tiempos ni métricas: se elige lo que puede verificarse en destino. Para la longevidad de 10–20 años, Python y el entorno son reemplazables; el contrato de datos no depende de ellos.
+
+**Trazabilidad:** RNF-09 (rendimiento no especificado), RNF-10 (aspectos operativos no especificados / decisión abierta), RF-14 y RNF-01 (alcance de acceso reducido).
+
+### 3.2 Tkinter/ttk
+
+Tkinter/ttk pertenece a la biblioteca estándar, de modo que **no se necesita navegador ni servidor**: la consulta se muestra directamente en un cuadro de escritorio. El prototipo `a.py` en la raíz fue verificado con `ttk.Treeview`, tema `vista` con *fallback* y fuente Segoe UI con *fallback*, y **sin emisión de PDF**; esa verificación reduce el riesgo de depender de una versión concreta de Tk.
+
+Frente a PyQt/wxPython se evita una dependencia gráfica externa y su huella; frente a Web/Electron se evita un *runtime* web y un servidor en un equipo de 4 GB. En el Celeron, importar menos módulos mejora el arranque. Para la longevidad, la interfaz es la capa delgada: si cambia, los datos y las vistas siguen intactos.
+
+**Trazabilidad:** RF-07 y RF-08 (consulta acumulada por cédula, sin distinguir rol), RF-09 (cuadro con cuatro columnas), RF-14 y RNF-01 (acceso restringido al área, unas 3 personas).
+
+### 3.3 SQLite
+
+SQLite requiere **ningún servicio**: es un archivo único con `schema.sql` explícito, `PRAGMA foreign_keys = ON`, WAL, vistas estables y respaldos atómicos. Eso simplifica el respaldo y la recuperación en un entorno sin administrador de base de datos, y mantiene el contrato de datos legible y portable durante 10–20 años.
+
+En un Celeron con 4 GB, no ejecutar un motor de base de datos como servicio reduce consumo y puntos de falla. Frente a PostgreSQL/MySQL se descartan la instalación, el servicio y la administración continua, que no se justifican para unas 3 personas. Los respaldos atómicos y el esquema explícito responden a la necesidad de que la información siga disponible aunque se dañe un equipo; la granularidad de ese respaldo queda sujeta a lo no especificado en RNF-10.
+
+**Trazabilidad:** RF-01 a RF-06 (registro único por periodo, datos de estudiante/docente/caso/empresa y tres tutores con rol), RF-09 y RF-19 (consolidado y respaldo), RF-20 y RN-10 (estado pendiente por falta de respaldo), RN-01, RN-02, RN-04, RN-05, RN-10 (reglas de negocio), RNF-06 (respaldo ante daño de un equipo).
+
+### 3.4 openpyxl en modo `read_only`
+
+La migración del histórico usa `openpyxl` con `read_only=True`, que **lee por *streaming*** y mantiene bajo el consumo de memoria frente a `pandas` en *runtime*. En un equipo de 4 GB, cargar todo un libro en memoria es un riesgo innecesario cuando solo se importan periodos pasados.
+
+El contrato de datos —cédula, nombres, apellidos, carrera, título del informe, periodo, fecha, empresa, RIF, dirección y los tres tutores con su rol— se aplica tanto a la carga manual como a la importación, conforme a las reglas `RN-01` a `RN-10`. Esta decisión **depende de RA-9 pendiente**: aún faltan 2 o 3 archivos Excel reales y se desconoce su estructura, por lo que no se fijan cantidades, años ni forma de columnas.
+
+**Trazabilidad:** RF-13 (migración desde Excel), RN-01 a RN-10 (contrato de datos y reglas de negocio); dependencia explícita de RA-9 (Pendiente).
+
+### 3.5 Calidad, tipos y validación
+
+`ruff`, `mypy`/`pyright` y `pytest` se usan **en desarrollo, no en el equipo destino**. Así se detectan errores y se valida el contrato antes del despliegue sin añadir peso al arranque del Celeron ni requerir herramientas en las máquinas de los usuarios.
+
+Para la validación se prefieren `dataclasses` y funciones/validadores puros, porque no imponen costo de importación ni arranque. `pydantic` queda **solo si se acepta el *trade-off* de arranque**: puede aportar validación declarativa, pero en un equipo de 1 GHz conviene medirlo antes de adoptarlo. La longevidad se protege manteniendo reglas explícitas y verificables, no dependiendo de una librería de validación que pueda cambiar.
+
+**Trazabilidad:** RF-06 (tres tutores con rol), RF-07 y RF-09 (consulta y cuadro), RN-02, RN-04 y RN-05 (reglas de tutores y consulta); RNF-09 (rendimiento no especificado).
+
+### 3.6 Empaquetado `--onedir`
+
+PyInstaller en modo `--onedir` ofrece **arranque más rápido** que `--onefile` en un Celeron, porque no debe descomprimir todo el ejecutable en cada inicio, y hace la **actualización más sencilla**: se reemplaza el contenido de la carpeta. Se evitan `--onefile` y los *runtimes* web embebidos, que añaden extracción o un navegador sin beneficio para este sistema.
+
+El costo aceptado es mayor espacio en disco, pero se prefiere frente a un arranque lento o difícil de mantener. Para la longevidad, `--onedir` permite actualizar la capa delgada sin tocar la base de datos: el contrato de datos permanece estable mientras cambia el empaquetado.
+
+**Trazabilidad:** RF-14 (acceso restringido al área), RNF-01 (alcance de acceso), RNF-09 (rendimiento no especificado, sin métricas inventadas).
+
+### 3.7 Decisiones de alcance que eliminan dependencias
+
+Estas decisiones del ERS reducen el stack porque **prohíben** dependencias enteras:
+
+- **Sin emisión de constancias ni generación de PDF** (RF-10, RF-11, RF-12; RNF-02..RNF-05; RN-06..RN-09) → no se incluyen motores de PDF, firmas digitales, QR, numeración ni foliadores. La constancia se arma y emite de forma manual (RC-10).
+- **Sin integración con SICEU** (RNF-08) → no se incluye cliente API ni integración con ese sistema.
+- **Sin módulos de capítulos, horas, asistencia, evaluaciones ni cartas** (RF-18, RN-09) → no se construyen esos módulos.
+- **Consulta acumulada sin distinción de rol** (RF-07, RF-08, RN-04, RN-05) → una sola vista consolidada, sin filtros por tutor académico, metodológico o institucional.
+- **Estado pendiente por falta de respaldo** (RF-20, RN-10) → el estado «pendiente» se refleja como columna/estado en el contrato de datos.
+- **Núcleo Turén con enfermería hospitalaria y comunitaria** (RF-17, RF-21) → se trata como regla de dominio, no como otro núcleo ni como módulos adicionales.
+
+## 4. Riesgos y trade-offs asumidos
+
+- **Python 3.13/3.14 frente a 3.15 sin validar en máquinas destino.** Se elige lo verificable; 3.15 no se adopta sin probarlo en el Celeron/4 GB.
+- **Estructura real de los Excel desconocida** (ERS sección 8): no se indicó cuántos archivos hay, desde qué año ni quién los custodia, y se desconoce si comparten estructura. Dependencia de **RA-9** y de personal que reincorpore los archivos de las PC de la universidad.
+- **Ausencia de red/nube definida.** RNF-07 solo registra la preferencia de alojamiento gratuito; nube frente a operación sin conexión es **Decisión abierta** (ERS sección 9). No se diseña sincronización.
+- **RNF-09 y RNF-10 sin especificar.** No hay tiempos de respuesta, concurrencia, frecuencia de respaldo, recuperación, contraseñas, auditoría, disponibilidad ni soporte definidos; no se inventan valores.
+- **Modelo físico de constancia pendiente de archivo (RA-7).** El sistema solo resguarda datos; no genera salida de constancia.
+- **Tkinter depende del Tk del sistema.** Mitigado por el prototipo verificado y por la rama de regresión; **no se asume Tk 9**.
+- **`--onedir` ocupa más espacio que `--onefile`.** Se acepta a cambio de arranque y mantenibilidad.
+
+## 5. Fuera de alcance / No-decisiones
+
+**Prohibido por el ERS:**
+
+- Emisión de constancias y generación de PDF (RF-10, RF-11, RF-12, RN-06, RN-09).
+- Firma digital, QR, numeración y folio (RNF-02..RNF-05, RN-07, RN-08).
+- Integración con SICEU (RNF-08).
+- Módulos de capítulos, horas, asistencia, evaluaciones y cartas (RF-18, RN-09).
+- Distinción de rol en la consulta (RF-08, RN-05).
+- Otros núcleos distintos de Turén (RF-21).
+
+**Decisión abierta:**
+
+- Nube frente a operación sin conexión.
+- Quién paga el alojamiento y quién da soporte (ERS sección 9).
+
+**Pendiente:**
+
+- Modelo real de constancia (RA-7).
+- 2 o 3 archivos Excel reales (RA-9).
+- Quién valida que la migración quedó correcta (E7, ERS sección 8).
+
+**No especificado:**
+
+- RNF-09 (rendimiento) y RNF-10 (frecuencia de respaldo, recuperación, contraseñas, auditoría, disponibilidad y soporte).
+
+## 6. Plan de regresión a Windows 7 (contingencia)
+
+**Supuesto NO confirmado:** este plan aplica solo **si al desplegar en Turén se confirma Windows 7 en lugar de Windows 10**. No se afirma que Windows 7 esté confirmado.
+
+**Regla inviolable:** el contrato de datos permanece intacto. SQLite, `schema.sql`, las vistas y las reglas `RN-01` a `RN-10` del ERS **no se modifican** en esta contingencia.
+
+**Cambios acotados en la rama de regresión:**
+
+- Python **3.8.x** (arquitectura del equipo), sin introducir versiones no validadas en destino.
+- `requirements-win7.txt` anclado, para fijar las dependencias compatibles.
+- Tkinter/ttk sin dependencias exclusivas de Tk 9.
+- Validación con `dataclasses` y funciones puras en lugar de librerías modernas incompatibles.
+- `openpyxl` con `read_only=True`.
+- PyInstaller `--onedir` validado en el entorno Win7.
+
+**Regla de oro:** mantener `domain/`, `db/` e `importers/` libres de imports de UI, y documentar el checklist de verificación en el equipo destino **antes de compilar**.
+
+**Checklist sugerido** (solo pasos verificables; no se inventan comandos):
+
+- Confirmar la versión de Python y de Tk en el equipo destino.
+- Ejecutar `PRAGMA foreign_keys = ON` y comprobar el modo WAL.
+- Validar las vistas y las reglas `RN-01`..`RN-10` con datos de prueba.
+- Verificar la lectura de Excel con `read_only=True`.
+- Verificar el arranque del empaquetado `--onedir`.
+- Confirmar que `domain/`, `db/` e `importers/` no importan `tkinter` ni módulos de UI.
+
+---
+
+Este ADR no modifica el ERS; cualquier cambio de alcance requiere primero actualizar `ERS.md`.
