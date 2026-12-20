@@ -1,0 +1,83 @@
+Hola, profesora Ana. Buenos dias.
+
+Le comparto lo que hemos entendido de sus respuestas sobre el sistema de pasantías, para confirmar antes de avanzar.
+No le repetimos todo el cuestionario: seleccionamos los puntos que cambian el alcance.
+
+EN UNA FRASE
+El sistema sería un registro de las tutorías de pasantía por periodo, que permite buscar por cédula del docente y emitir constancias en PDF, sin revisar carpeta por carpeta.
+
+LO QUE ENTENDIMOS
+
+El problema
+• Emitir constancias de tutoría es tedioso porque hay que revisar documento por documento para reconstruir en qué trabajos fue tutor un docente.
+• El proceso actual funciona, pero es muy lento.
+• La mayor queja de los tutores es que, al revisar para la constancia, la información no está completa y quedan sin ese requisito.
+• No se ha intentado resolver con otra herramienta; siempre se ha hecho de forma tradicional.
+• La pérdida de información más grave ocurre cuando se dañan los equipos.
+
+Qué haría el sistema
+• Registrar cada caso una sola vez: estudiante, carrera, empresa, periodo, título del informe y los tres tutores, indicando cuál es el académico, cuál el metodológico y cuál el institucional.
+• Buscar por cédula del docente y mostrar en un cuadro el nombre del estudiante, su cédula, el título del informe y el periodo en que fue tutor.
+• Generar la constancia en PDF para imprimir, firmar y sellar.
+• Importar el histórico que hoy está en Excel.
+• Respaldar la información para no depender de un solo equipo.
+
+Qué guardaría
+• Del estudiante: cédula, nombres, apellidos y carrera.
+• Del docente: cédula, nombres y apellidos.
+• Del caso: título del informe aprobado, los tres tutores con su rol (académico, metodológico e institucional), periodo, fecha y empresa.
+• De la empresa: nombre y un registro complementario cuyos datos faltan definir.
+
+Qué NO haría
+• No se integra a SICEU.
+• No reemplaza al Excel; el archivo físico se mantiene.
+• No gestiona el proceso completo del estudiante: ni capítulos, ni horas, ni asistencia, ni evaluaciones.
+• No da acceso a estudiantes, docentes ni empresas: solo lo usaría el área.
+• No usa firma digital ni código QR: la constancia se firma y se sella a mano.
+• No incluye enfermería, que maneja sus propias pasantías.
+
+Cómo se usaría
+1. El estudiante se inscribe en SICEU y emite la planilla.
+2. El área registra el caso en el sistema.
+3. Se registran los tres tutores, se indica cuál es el académico, cuál el metodológico y cuál el institucional, y se anota el título del informe.
+4. Al cerrar el periodo, se busca al docente por su cédula.
+5. Se genera la constancia en PDF.
+6. Se imprime, se firma y se sella.
+
+Las constancias
+• La del departamento a la empresa, al culminar la pasantía.
+• La del departamento al tutor académico, sobre todo para su ascenso.
+• La del tutor institucional, que casi no se solicita.
+• Hoy no llevan numeración ni folio, no tienen firma digital ni QR, y se corrigen reemitiéndolas.
+
+Dónde funcionaría
+• Con la posibilidad de operar sin internet en el equipo.
+• Administrado por quien esté como responsable del área.
+• Con respaldo, para no perder la información si se daña un equipo.
+
+CONFÍRMENOS SI ES ASÍ
+1. ¿El sistema es para consultar y emitir constancias, y no para llevar todo el proceso de la pasantía?
+2. ¿Basta con guardar los datos básicos que mencionamos, o falta alguno?
+3. ¿El Excel y el archivo físico se mantienen, y el sistema solo los complementa?
+4. ¿Solo lo usarían el responsable de pasantías, el responsable académico y el personal de apoyo?
+5. ¿La constancia se genera en PDF y luego se firma y se sella a mano?
+6. ¿La prioridad es la constancia del tutor académico para ascenso?
+7. ¿El histórico hay que migrarlo desde los Excel de periodos anteriores?
+
+PREGUNTAS QUE NOS FALTAN
+8. ¿Quién carga los casos de cada periodo: usted, el área académica o el personal de apoyo?
+9. ¿Cómo se asignan los tutores: por criterio del área, por disponibilidad o por solicitud del estudiante?
+10. ¿Cuántas personas usarían el sistema?
+11. Hoy, cuando no aparece la información de un docente, ¿qué se hace: se descarta la constancia, se busca en otra parte o se deja pendiente?
+12. ¿Qué datos de la empresa deben quedar registrados?
+13. ¿El PDF que entrega el sistema es para imprimir, firmar y sellar, o para copiar y pegar en un formato que cambia cada periodo?
+14. ¿Nos comparte una constancia real ya emitida? Nos sirve para respetar campos y redacción. ¿El sistema debe generar una, las tres o solo la del tutor académico?
+15. Al buscar por cédula de un docente, ¿debe salir un solo periodo o todos los acumulados, y hay que distinguir si fue tutor académico, metodológico o institucional?
+16. ¿Nos puede pasar dos o tres archivos de Excel de periodos distintos? Sin ver cómo están armados no podemos estimar la carga del histórico.
+17. ¿Enfermería queda definitivamente fuera porque maneja sus propias pasantías, o quiere que el sistema también la incluya?
+18. ¿Las cartas de culminación y la carta de postulación también las generaría el sistema, o quedan fuera por ahora?
+
+
+Con su confirmación pasamos a definir el alcance, y quién carga los datos. Cualquier duda, quedamos atentos.
+
+Gracias, profesora.
