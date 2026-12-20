@@ -7,6 +7,7 @@
 - **Se modificó en:** 11/12/2026 00:16:10 -04:00 (se consolidó este documento Markdown).
 - **Se modificó en:** 11/12/2026 01:09:33 -04:00 (se marcaron como cerradas las preguntas en estado PARCIAL o PENDIENTE para esta versión).
 - **Se modificó en:** 19/12/2026 21:47:50 -04:00 (se integraron las 18 respuestas de la segunda ronda de confirmación y su clasificación).
+- **Se modificó en:** 19/12/2026 22:45:14 -04:00 (se incorporaron las cinco respuestas de la tercera ronda de cierre de confirmaciones (RC-8 a RC-12)).
 - **Zona horaria:** Venezuela Standard Time (UTC-04:00).
 
 ---
@@ -32,7 +33,7 @@ Proyecto: sistema para el área de pasantías.
   - a) Del departamento hacia la empresa, certificando que el estudiante cursó pasantías en esa empresa.
   - b) Del departamento hacia el tutor académico, para su uso en ascensos.
 
-**Precisión de la segunda ronda (19/12/2026):** el sistema no genera el PDF de la constancia; resguarda la información para emitirla de forma manual, porque el formato y las autoridades cambian. Las cartas de culminación y de postulación quedan fuera. Ver la sección "Segunda ronda. Confirmación del entendimiento".
+**Precisión de la segunda ronda (19/12/2026):** el sistema no genera el PDF de la constancia; resguarda la información para que el departamento la emita de forma manual, porque el formato y las autoridades cambian (RC-10). Las cartas de culminación y de postulación quedan fuera. Ver la sección "Segunda ronda. Confirmación del entendimiento".
 
 **Objetivo de este documento:** Dejar registro del levantamiento realizado y de las respuestas obtenidas. No es un formulario para enviar por correo. Las preguntas que quedaron parciales o pendientes se conservan como histórico y se marcan como cerradas en esta versión. La segunda ronda de confirmación se documenta aparte, sin alterar los estados de la primera ronda.
 
@@ -68,44 +69,46 @@ Las referencias entre paréntesis son orientativas y facilitan la trazabilidad c
 
 **Nota de cierre:** las 52 preguntas en estado PARCIAL o PENDIENTE quedan cerradas para esta versión. Los estados se mantienen para conservar la trazabilidad de lo que faltó relevar.
 
-**Segunda ronda (19/12/2026):** 18 preguntas de confirmación; 16 completas (incluye reclasificadas), 2 incompletas solo por entrega pendiente de archivos, 0 sin respuesta.
+**Segunda ronda (19/12/2026):** 18 respuestas de la segunda ronda; 16 completas (incluye reclasificadas), 2 incompletas solo por entrega pendiente de archivos, 0 sin respuesta.
+
+**Tercera ronda (19/12/2026):** 5 respuestas (RC-8 a RC-12): 4 decisiones y 1 tema omitido por decisión del equipo.
 
 ---
 
 ## Segunda ronda. Confirmación del entendimiento
 
 **Fecha:** 19/12/2026.
-**Origen:** respuestas de la Prof. Ana Ehresmann a las 18 preguntas del mensaje `entendimiento_pasantias_whatsapp.txt`.
+**Origen:** respuestas de la Prof. Ana Ehresmann a las 18 preguntas de la ronda de confirmación del entendimiento (19/12/2026).
 **Clasificación recibida:** 16 completas (incluye las reclasificadas por cruce con respuestas anteriores), 2 incompletas solo por entrega pendiente de archivos, 0 sin respuesta.
 
-### Confirmaciones
+### Respuestas de confirmación (RC-1 a RC-7)
 
-- **C1. Alcance (solo consultar y emitir constancias).** Completada. Confirmado que no hay inscripción de estudiantes ni gestión de todo el proceso; el enfoque es el registro de tutorías para docentes.
-- **C2. Datos básicos.** Completada. Falta el título del informe de pasantía y los datos de la empresa: RIF, nombre y dirección.
-- **C3. Excel y archivo físico.** Reclasificada. En A7 ya se indicó que el sistema no reemplaza a Excel (funciona como complemento o sistema independiente) y en D10 se menciona el resguardo de informes en CD en biblioteca y departamento.
-- **C4. Usuarios del sistema.** Reclasificada. En A9 se señalan esos mismos roles clave y en Falta 3 se ratifica que son aproximadamente 3 personas: coordinador académico, pasantías y apoyo administrativo.
-- **C5. Constancia en PDF y firma/sello a mano.** Reclasificada. En D8 se aclaró que usan sello húmedo (casi nada de firma digital) y en Falta 6 se precisó que no se necesita generar el PDF desde el sistema, porque se arma de forma manual por cambios de formato y autoridades.
-- **C6. Prioridad de la constancia del tutor académico.** Reclasificada. En A2, D6 y F7 ya se había explicado que el mayor peso y prioridad es emitir constancias de tutorías para docentes, especialmente la del tutor académico para ascenso, evitando revisar carpeta por carpeta.
-- **C7. Histórico desde Excel.** Reclasificada. En E2/E6 se indicó que hay que migrar información de periodos pasados desde Excel y en Falta 9 se añadió que los archivos están en los equipos de la universidad.
+- **RC-1. Alcance (solo consultar y emitir constancias).** Completada. Confirmado que no hay inscripción de estudiantes ni gestión de todo el proceso; el enfoque es el registro de tutorías para docentes.
+- **RC-2. Datos básicos.** Completada. Falta el título del informe de pasantía y los datos de la empresa: RIF, nombre y dirección.
+- **RC-3. Excel y archivo físico.** Reclasificada. En A7 ya se indicó que el sistema no reemplaza a Excel (funciona como complemento o sistema independiente) y en D10 se menciona el resguardo de informes en CD en biblioteca y departamento.
+- **RC-4. Usuarios del sistema.** Reclasificada. En A9 se señalan esos mismos roles clave y en RA-3 se ratifica que son aproximadamente 3 personas: coordinador académico, pasantías y apoyo administrativo.
+- **RC-5. Constancia en PDF y firma/sello a mano.** Reclasificada. En D8 se aclaró que usan sello húmedo (casi nada de firma digital) y en RA-6 se precisó que no se necesita generar el PDF desde el sistema, porque se arma de forma manual por cambios de formato y autoridades.
+- **RC-6. Prioridad de la constancia del tutor académico.** Reclasificada. En A2, D6 y F7 ya se había explicado que el mayor peso y prioridad es emitir constancias de tutorías para docentes, especialmente la del tutor académico para ascenso, evitando revisar carpeta por carpeta.
+- **RC-7. Histórico desde Excel.** Reclasificada. En E2/E6 se indicó que hay que migrar información de periodos pasados desde Excel y en RA-9 se añadió que los archivos están en los equipos de la universidad.
 
-### Preguntas que nos faltan
+### Respuestas adicionales (RA-1 a RA-11)
 
-- **Falta 1. Quién carga los casos.** Completada. El responsable de área o el coordinador de pasantías.
-- **Falta 2. Cómo se asignan los tutores.** Completada. Mediante el responsable de pasantías y el coordinador de carrera.
-- **Falta 3. Cuántas personas usarían el sistema.** Completada. Aproximadamente 3 personas: coordinador académico, pasantías y apoyo administrativo.
-- **Falta 4. Si no aparece la información de un docente.** Completada. Mayormente se deja pendiente porque no tienen el respaldo.
-- **Falta 5. Datos de la empresa.** Completada. RIF, nombre y dirección.
-- **Falta 6. PDF para imprimir o copiar y pegar.** Completada. No se necesita generar el PDF desde el sistema; se resguarda la información para emitir la constancia manualmente.
-- **Falta 7. Constancia real y cuáles generar.** Reclasificada en alcance. Aunque no enviaron el archivo físico de ejemplo, en esta tanda y en D1/D2/D6/G3 quedó resuelto el criterio: no hay constancias para estudiantes y el sistema cubre los tres tipos de tutoría docente. Queda pendiente solo el documento de muestra.
-- **Falta 8. Búsqueda por cédula.** Completada. El deber ser es mostrar todos los periodos acumulados de una vez, sin distinguir si fue tutor académico, metodológico o institucional.
-- **Falta 9. Archivos Excel.** Reclasificada en criterio. Con E2/E6 (migrar periodos pasados según respaldos recuperables) y Falta 9 (esperar reincorporación para sacarlos de las PC de la universidad) queda claro el origen y la condición de migración. Queda pendiente recibir los archivos reales.
-- **Falta 10. Enfermería.** Completada. Sí se incluye, distinguiendo pasantías hospitalarias y comunitarias.
-- **Falta 11. Cartas de culminación y postulación.** Completada. Quedan fuera del sistema.
+- **RA-1. Quién carga los casos.** Completada. El responsable de área o el coordinador de pasantías.
+- **RA-2. Cómo se asignan los tutores.** Completada. Mediante el responsable de pasantías y el coordinador de carrera.
+- **RA-3. Cuántas personas usarían el sistema.** Completada. Aproximadamente 3 personas: coordinador académico, pasantías y apoyo administrativo.
+- **RA-4. Si no aparece la información de un docente.** Completada. Mayormente se deja pendiente porque no tienen el respaldo.
+- **RA-5. Datos de la empresa.** Completada. RIF, nombre y dirección.
+- **RA-6. PDF para imprimir o copiar y pegar.** Completada. No se necesita generar el PDF desde el sistema; se resguarda la información para que el departamento emita la constancia manualmente (RC-10).
+- **RA-7. Constancia real y cuáles generar.** Reclasificada en alcance. Aunque no enviaron el archivo físico de ejemplo, en esta tanda y en D1/D2/D6/G3 quedó resuelto el criterio: no hay constancias para estudiantes y el sistema cubre los tres tipos de tutoría docente. Queda pendiente solo el documento de muestra. **(Precisión de la tercera ronda: los tres tipos son datos que se registran; el sistema no emite constancias; ver RC-10.)**
+- **RA-8. Búsqueda por cédula.** Completada. El deber ser es mostrar todos los periodos acumulados de una vez, sin distinguir si fue tutor académico, metodológico o institucional.
+- **RA-9. Archivos Excel.** Reclasificada en criterio. Con E2/E6 (migrar periodos pasados según respaldos recuperables) y RA-9 (esperar reincorporación para sacarlos de las PC de la universidad) queda claro el origen y la condición de migración. Queda pendiente recibir los archivos reales.
+- **RA-10. Enfermería.** Completada. Sí se incluye, distinguiendo pasantías hospitalarias y comunitarias.
+- **RA-11. Cartas de culminación y postulación.** Completada. Quedan fuera del sistema.
 
 ### Incompletas (solo por entrega pendiente de archivos)
 
-- **Falta 7.** El criterio ya está claro, pero sigue pendiente adjuntar el documento de ejemplo de constancia.
-- **Falta 9.** El plan está claro, pero falta recibir los archivos reales de Excel para estimar el esfuerzo exacto de carga.
+- **RA-7.** El criterio ya está claro, pero sigue pendiente adjuntar el documento de ejemplo de constancia.
+- **RA-9.** El plan está claro, pero falta recibir los archivos reales de Excel para estimar el esfuerzo exacto de carga.
 
 ### Sin respuesta
 
@@ -115,39 +118,52 @@ Ninguna: todas las preguntas de esta sección quedaron cubiertas por cruce con r
 
 | Pregunta | Ref. | Tema | Origen | Tipo de cobertura |
 |---:|---|---|---|---|
-| 5 | A5 | Alcance por carrera | Falta 10 | Corrección: enfermería sí se incluye |
-| 6 | A6 | Modalidades de pasantía | Falta 10 | Confirmada: hospitalarias y comunitarias |
-| 7 | A7 | Excel y SICEU | C3 | Reclasificada (ya estaba respondida) |
-| 11 | A9 | Involucrados clave | C4, Falta 3 | Reclasificada |
-| 16 | B5 | Registro de empresas | C2, Falta 5 | Completada: RIF, nombre y dirección |
-| 17 | B6 | Asignación de tutores | Falta 2 | Completada |
-| 31 | D1/D2 | Constancia hacia la empresa y campos | C2, Falta 6, Falta 7 | Completada en criterio; muestra pendiente |
-| 36 | D6 | Constancia del tutor académico | C6, Falta 8 | Reclasificada y ampliada |
-| 37 | D7 | Constancia por periodo o acumulada | Falta 8 | Completada: todos los periodos acumulados |
-| 38 | D8 | Firma, sello y formato del PDF | C5, Falta 6 | Reclasificada; sin generación de PDF |
-| 40 | D10 | Resguardo de informes | C3 | Reclasificada (ya estaba respondida) |
-| 42 | E2/E6 | Cantidad y custodia de Excel | C7, Falta 9 | Completada en criterio; archivos pendientes |
-| 43 | E3 | Versiones de los Excel | Falta 9 | Sin cambio de estado; archivos pendientes |
-| 46 | E6 | Histórico a migrar | C7, Falta 9 | Completada en criterio |
-| 54 | F7 | Función prioritaria | C6 | Reclasificada (ya estaba respondida) |
-| 58 | G3 | Roles y accesos | C4 | Reclasificada (ya estaba respondida) |
-| 65 | H1 | Usuarios y accesos | Falta 3 | Completada en criterio: unas 3 personas |
+| 5 | A5 | Alcance por carrera | RA-10 | Corrección: enfermería sí se incluye |
+| 6 | A6 | Modalidades de pasantía | RA-10 | Confirmada: hospitalarias y comunitarias |
+| 7 | A7 | Excel y SICEU | RC-3 | Reclasificada (ya estaba respondida) |
+| 11 | A9 | Involucrados clave | RC-4, RA-3 | Reclasificada |
+| 16 | B5 | Registro de empresas | RC-2, RA-5 | Completada: RIF, nombre y dirección |
+| 17 | B6 | Asignación de tutores | RA-2 | Completada |
+| 31 | D1/D2 | Constancia hacia la empresa y campos | RC-2, RA-6, RA-7 | Completada en criterio; muestra pendiente |
+| 36 | D6 | Constancia del tutor académico | RC-6, RA-8 | Reclasificada y ampliada |
+| 37 | D7 | Constancia por periodo o acumulada | RA-8 | Completada: todos los periodos acumulados |
+| 38 | D8 | Firma, sello y formato del PDF | RC-5, RA-6 | Reclasificada; sin generación de PDF |
+| 40 | D10 | Resguardo de informes | RC-3 | Reclasificada (ya estaba respondida) |
+| 42 | E2/E6 | Cantidad y custodia de Excel | RC-7, RA-9 | Completada en criterio; archivos pendientes |
+| 43 | E3 | Versiones de los Excel | RA-9 | Sin cambio de estado; archivos pendientes |
+| 46 | E6 | Histórico a migrar | RC-7, RA-9 | Completada en criterio |
+| 54 | F7 | Función prioritaria | RC-6 | Reclasificada (ya estaba respondida) |
+| 58 | G3 | Roles y accesos | RC-4 | Reclasificada (ya estaba respondida) |
+| 65 | H1 | Usuarios y accesos | RA-3 | Completada en criterio: unas 3 personas |
 
 **Nota:** la segunda ronda no reabre formalmente las 52 preguntas cerradas el 11/12/2026. Registra qué preguntas quedan cubiertas por cruce de respuestas y conserva los estados originales para mantener la trazabilidad.
 
 ### Puntos a reconciliar
 
-- El mensaje de WhatsApp enumeraba tres constancias (a la empresa, al tutor académico y la del tutor institucional). Falta 7 responde que no hay constancias para estudiantes y que el sistema cubre los tres tipos de tutoría docente. Conviene confirmar si la constancia a la empresa queda dentro y cuáles son esos tres tipos.
+- **RESUELTO por RC-10.** El planteamiento inicial enumeraba tres constancias (a la empresa, al tutor académico y la del tutor institucional). RA-7 responde que no hay constancias para estudiantes y que el sistema cubre los tres tipos de tutoría docente. RC-10 cierra la contradicción: el sistema no emite constancias en ningún caso; las emite el departamento de forma manual y los tres tipos son datos que se registran.
 - Nube y operación sin conexión quedaron fuera del mensaje por decisión del equipo y esta ronda tampoco los abordó. La decisión sigue abierta.
+
+---
+
+## Tercera ronda. Cierre de confirmaciones rápidas
+
+**Fecha:** 19/12/2026.
+**Origen:** cinco respuestas breves de la Prof. Ana Ehresmann.
+
+- **RC-8. Carrera del estudiante.** Decidido. Sí debe incluirse como dato del estudiante. Cierra la pendiente registrada en G3 (pregunta 58).
+- **RC-9. Título del informe aprobado.** Decidido. Sí se guarda como dato del caso. Cierra la pendiente registrada en RC-2.
+- **RC-10. Emisión de constancias.** Decidido. El sistema no emite constancias ni genera el PDF; las emite el departamento de forma manual. Los tres tipos de tutoría docente son datos que se registran, no constancias emitidas por el sistema. Cierra la tensión entre el planteamiento inicial y RA-7.
+- **RC-11. Última palabra.** Fuera de alcance por decisión del equipo. No se incorpora. Quien firma la constancia sigue siendo el responsable del área (pregunta 32).
+- **RC-12. Ámbito.** Decidido. Solo el núcleo de Turén, todas sus carreras, incluida enfermería. Corrige el registro de "todas las carreras de la universidad".
 
 ---
 
 ## Hallazgos principales
 
 - El problema que origina el pedido es la emisión de constancias de tutoría: hoy obliga a revisar documento por documento para reconstruir los trabajos en los que un docente fue tutor.
-- La función prioritaria es consultar por cédula del docente y obtener un consolidado, en cuadro y en PDF, con estudiante, cédula, título del informe y periodo, para copiar y pegar. La segunda ronda precisó que el sistema no genera el PDF de la constancia: resguarda la información y la constancia se arma manualmente.
+- La función prioritaria es consultar por cédula del docente y obtener un consolidado en cuadro con estudiante, cédula, título del informe y periodo, para copiar y pegar. La segunda ronda precisó que el sistema no genera el PDF de la constancia: resguarda la información y la constancia se arma manualmente (RC-10).
 - El sistema sería independiente y complementario a Excel; no reemplaza la planilla y no se integraría con SICEU.
-- Cubre todas las carreras de la universidad. Enfermería sí se incluye, con distinción entre pasantías hospitalarias y comunitarias; esto corrige el registro de la primera ronda.
+- Cubre todas las carreras del núcleo de Turén. Enfermería sí se incluye, con distinción entre pasantías hospitalarias y comunitarias; esto corrige el registro de la primera ronda.
 - Se prefiere un sistema en la nube, preferiblemente gratuito, que además pueda operar sin conexión.
 - Se necesita migrar el histórico de periodos anteriores que hoy está en Excel y conservar datos básicos de ejecución, no el proceso completo del estudiante.
 - La consulta por cédula debe mostrar todos los periodos acumulados de una vez, sin distinguir el rol del tutor.
@@ -212,11 +228,13 @@ Se pueden hacer diversas cosas; el proceso actual se realiza pero es muy lento.
 
 **Estado:** RESPONDIDA
 
-**Cobertura en segunda ronda:** Corregida en segunda ronda: enfermería sí se incluye, con pasantías hospitalarias y comunitarias (Falta 10).
+**Cobertura en segunda ronda:** Corregida en segunda ronda: enfermería sí se incluye, con pasantías hospitalarias y comunitarias (RA-10).
+
+**Cobertura en tercera ronda:** El alcance quedó limitado al núcleo de Turén, todas sus carreras, incluida enfermería (RC-12).
 
 **Respuesta:**
 
-Cubre todas las carreras de la universidad, es decir, todos los estudiantes que realizan pasantías, a excepción de enfermería, que maneja pasantías y pasantías hospitalarias. **(Corrección de la segunda ronda: enfermería sí se incluye, con pasantías hospitalarias y comunitarias; ver Falta 10.)**
+Cubre todas las carreras del núcleo de Turén, es decir, todos los estudiantes de ese núcleo que realizan pasantías, incluida enfermería. **(Corrección de la segunda ronda: enfermería sí se incluye, con pasantías hospitalarias y comunitarias; ver RA-10.)** **(Precisión de la tercera ronda: el alcance quedó limitado al núcleo de Turén; ver RC-12.)**
 
 ### Pregunta 6 (Ref. A6)
 
@@ -224,11 +242,11 @@ Cubre todas las carreras de la universidad, es decir, todos los estudiantes que 
 
 **Estado:** RESPONDIDA
 
-**Cobertura en segunda ronda:** Completada en segunda ronda: pasantías hospitalarias y comunitarias (Falta 10).
+**Cobertura en segunda ronda:** Completada en segunda ronda: pasantías hospitalarias y comunitarias (RA-10).
 
 **Respuesta:**
 
-No existe pasantía I y II. El servicio comunitario se maneja de manera independiente. El departamento solo lleva pasantías. **(Precisión de la segunda ronda: dentro de enfermería se distinguen pasantías hospitalarias y comunitarias; ver Falta 10.)**
+No existe pasantía I y II. El servicio comunitario se maneja de manera independiente. El departamento solo lleva pasantías. **(Precisión de la segunda ronda: dentro de enfermería se distinguen pasantías hospitalarias y comunitarias; ver RA-10.)**
 
 ### Pregunta 7 (Ref. A7)
 
@@ -236,7 +254,7 @@ No existe pasantía I y II. El servicio comunitario se maneja de manera independ
 
 **Estado:** RESPONDIDA
 
-**Cobertura en segunda ronda:** Reclasificada en segunda ronda: se ratifica que el sistema no reemplaza a Excel (C3).
+**Cobertura en segunda ronda:** Reclasificada en segunda ronda: se ratifica que el sistema no reemplaza a Excel (RC-3).
 
 **Respuesta:**
 
@@ -284,7 +302,7 @@ Sin respuesta en el material recibido.
 
 **Estado:** PARCIAL
 
-**Cobertura en segunda ronda:** Reclasificada en segunda ronda: se ratifican los tres roles clave y unas 3 personas (C4, Falta 3).
+**Cobertura en segunda ronda:** Reclasificada en segunda ronda: se ratifican los tres roles clave y unas 3 personas (RC-4, RA-3).
 
 **Cierre:** CERRADA
 
@@ -362,7 +380,7 @@ El estudiante busca la empresa. En ocasiones, las empresas, por experiencia prev
 
 **Estado:** PARCIAL
 
-**Cobertura en segunda ronda:** Completada en segunda ronda: RIF, nombre y dirección de la empresa (C2, Falta 5).
+**Cobertura en segunda ronda:** Completada en segunda ronda: RIF, nombre y dirección de la empresa (RC-2, RA-5).
 
 **Cierre:** CERRADA
 
@@ -378,7 +396,7 @@ Se necesita como un registro complementario dentro de la misma información de l
 
 **Estado:** PARCIAL
 
-**Cobertura en segunda ronda:** Completada en segunda ronda: responsable de pasantías y coordinador de carrera (Falta 2).
+**Cobertura en segunda ronda:** Completada en segunda ronda: responsable de pasantías y coordinador de carrera (RA-2).
 
 **Cierre:** CERRADA
 
@@ -447,6 +465,8 @@ Sin respuesta en el material recibido.
 **Enunciado:** ¿Cómo se define y aprueba el proyecto del pasante? ¿Hay formato, revisión o correcciones?
 
 **Estado:** PARCIAL
+
+**Cobertura en tercera ronda:** El título del informe aprobado sí se guarda como dato del caso (RC-9).
 
 **Cierre:** CERRADA
 
@@ -570,7 +590,7 @@ Sin respuesta en el material recibido.
 
 **Estado:** PARCIAL
 
-**Cobertura en segunda ronda:** Completada en criterio en segunda ronda: no hay constancias para estudiantes y se cubren los tres tipos de tutoría docente; sigue pendiente la muestra real (C2, Falta 6, Falta 7).
+**Cobertura en segunda ronda:** Completada en criterio en segunda ronda: no hay constancias para estudiantes y se cubren los tres tipos de tutoría docente; sigue pendiente la muestra real (RC-2, RA-6, RA-7).
 
 **Cierre:** CERRADA
 
@@ -634,7 +654,7 @@ Sin respuesta en el material recibido.
 
 **Estado:** RESPONDIDA
 
-**Cobertura en segunda ronda:** Reclasificada y ampliada en segunda ronda: prioridad del tutor académico y salida acumulada por todos los periodos (C6, Falta 8).
+**Cobertura en segunda ronda:** Reclasificada y ampliada en segunda ronda: prioridad del tutor académico y salida acumulada por todos los periodos (RC-6, RA-8).
 
 **Respuesta:**
 
@@ -646,7 +666,7 @@ El tutor institucional casi no la solicita; mayormente la solicita el tutor acad
 
 **Estado:** PENDIENTE
 
-**Cobertura en segunda ronda:** Completada en segunda ronda: se muestran todos los periodos acumulados, sin distinguir el rol del tutor (Falta 8).
+**Cobertura en segunda ronda:** Completada en segunda ronda: se muestran todos los periodos acumulados, sin distinguir el rol del tutor (RA-8).
 
 **Cierre:** CERRADA
 
@@ -662,7 +682,7 @@ Sin respuesta en el material recibido.
 
 **Estado:** RESPONDIDA
 
-**Cobertura en segunda ronda:** Reclasificada en segunda ronda: sello húmedo y el sistema no genera el PDF; la constancia se arma manualmente (C5, Falta 6).
+**Cobertura en segunda ronda:** Reclasificada en segunda ronda: sello húmedo y el sistema no genera el PDF; la constancia se arma manualmente (RC-5, RA-6).
 
 **Respuesta:**
 
@@ -684,7 +704,7 @@ Cuando una constancia tiene algún error, la llevan al departamento, se guarda l
 
 **Estado:** RESPONDIDA
 
-**Cobertura en segunda ronda:** Reclasificada en segunda ronda: resguardo de informes en CD en biblioteca y departamento (C3).
+**Cobertura en segunda ronda:** Reclasificada en segunda ronda: resguardo de informes en CD en biblioteca y departamento (RC-3).
 
 **Respuesta:**
 
@@ -712,7 +732,7 @@ Depende de la matrícula de estudiantes postulados. Hay periodos de 5 o 6 estudi
 
 **Estado:** PARCIAL
 
-**Cobertura en segunda ronda:** Completada en criterio en segunda ronda: migración según respaldos recuperables, archivos en equipos de la universidad; faltan los archivos reales (C7, Falta 9).
+**Cobertura en segunda ronda:** Completada en criterio en segunda ronda: migración según respaldos recuperables, archivos en equipos de la universidad; faltan los archivos reales (RC-7, RA-9).
 
 **Cierre:** CERRADA
 
@@ -728,7 +748,7 @@ Existen variados archivos Excel; su respaldo depende de si los equipos se han da
 
 **Estado:** PENDIENTE
 
-**Cobertura en segunda ronda:** Sin cambio de estado en segunda ronda: sigue pendiente recibir dos o tres versiones reales de los Excel (Falta 9).
+**Cobertura en segunda ronda:** Sin cambio de estado en segunda ronda: sigue pendiente recibir dos o tres versiones reales de los Excel (RA-9).
 
 **Cierre:** CERRADA
 
@@ -768,7 +788,7 @@ Sin respuesta en el material recibido.
 
 **Estado:** PARCIAL
 
-**Cobertura en segunda ronda:** Completada en criterio en segunda ronda: migración de periodos pasados desde Excel (C7, Falta 9).
+**Cobertura en segunda ronda:** Completada en criterio en segunda ronda: migración de periodos pasados desde Excel (RC-7, RA-9).
 
 **Cierre:** CERRADA
 
@@ -875,7 +895,7 @@ De los tutores, la mayor queja es que al revisar para emitir constancias no se t
 
 **Estado:** RESPONDIDA
 
-**Cobertura en segunda ronda:** Reclasificada en segunda ronda: se ratifica la prioridad de las constancias de tutoría (C6).
+**Cobertura en segunda ronda:** Reclasificada en segunda ronda: se ratifica la prioridad de las constancias de tutoría (RC-6).
 
 **Respuesta:**
 
@@ -929,7 +949,9 @@ Sin respuesta en el material recibido.
 
 **Estado:** RESPONDIDA
 
-**Cobertura en segunda ronda:** Reclasificada en segunda ronda: se ratifican los roles con acceso (C4).
+**Cobertura en segunda ronda:** Reclasificada en segunda ronda: se ratifican los roles con acceso (RC-4).
+
+**Cobertura en tercera ronda:** La carrera del estudiante sí se incluye (RC-8) y el título del informe aprobado sí se guarda como dato del caso (RC-9); el ámbito queda limitado al núcleo de Turén (RC-12).
 
 **Respuesta:**
 
@@ -1025,7 +1047,7 @@ No puede haber una unión entre SICEU y el posible sistema; la pasantía no se c
 
 **Estado:** PENDIENTE
 
-**Cobertura en segunda ronda:** Completada en criterio en segunda ronda: unas 3 personas (Falta 3).
+**Cobertura en segunda ronda:** Completada en criterio en segunda ronda: unas 3 personas (RA-3).
 
 **Cierre:** CERRADA
 
@@ -1169,7 +1191,7 @@ Las siguientes observaciones no forman parte de las respuestas de Ana; son punto
 
 4. **Alcance del seguimiento.** Las respuestas reducen el alcance a datos básicos de ejecución: título del informe, tutores, periodo, fecha, carrera, nombres, apellidos y cédula. No se incluyen horas, evaluaciones, criterios ni el proceso completo del estudiante. Confirmar que esa reducción es aceptada.
 
-5. **Constancias.** No se detallaron los campos de las constancias, no llevan numeración ni folio, no hay control de duplicados y el sello es húmedo. Conviene definir plantilla, numeración y mecanismo de validación. La segunda ronda aclaró que el sistema no genera el PDF: resguarda la información y la constancia se emite de forma manual.
+5. **Constancias.** No se detallaron los campos de las constancias, no llevan numeración ni folio, no hay control de duplicados y el sello es húmedo. Conviene definir plantilla, numeración y mecanismo de validación. La segunda ronda aclaró que el sistema no genera el PDF: resguarda la información y el departamento emite la constancia de forma manual (RC-10).
 
 6. **Histórico en Excel.** No se sabe cuántos archivos hay, desde qué año, si comparten estructura ni cuál es su calidad. Es el mayor riesgo de migración y debe relevarse antes de estimar el proyecto. La segunda ronda confirmó el origen (archivos en equipos de la universidad) y la condición (respaldos recuperables); siguen pendientes los archivos reales.
 
@@ -1272,5 +1294,6 @@ El resto quedó cerrado en esta versión.
 - **Documento generado:** 11/12/2026 00:16:10 -04:00.
 - **Cierre de preguntas parciales y pendientes:** 11/12/2026 01:09:33 -04:00.
 - **Respuestas de la segunda ronda recibidas:** 19/12/2026 (18 preguntas: 16 completas, 2 incompletas por entrega de archivos, 0 sin respuesta).
+- **Respuestas de la tercera ronda recibidas:** 19/12/2026 22:45:14 -04:00 (cinco respuestas, RC-8 a RC-12: 4 decisiones y 1 tema omitido por decisión del equipo).
 - **Zona horaria:** Venezuela Standard Time (UTC-04:00).
-- **Estado actual:** 23 respondidas, 22 parciales cerradas, 30 pendientes cerradas (total 75, primera ronda). Segunda ronda: 16 completas, 2 incompletas por entrega de archivos, 0 sin respuesta (total 18).
+- **Estado actual:** 23 respondidas, 22 parciales cerradas, 30 pendientes cerradas (total 75, primera ronda). Segunda ronda: 16 completas, 2 incompletas por entrega de archivos, 0 sin respuesta (total 18). Tercera ronda: 4 decisiones (RC-8, RC-9, RC-10 y RC-12) y 1 tema fuera de alcance por decisión del equipo (RC-11).

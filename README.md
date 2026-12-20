@@ -1,0 +1,54 @@
+# Sistema de registro de tutorías de pasantías
+
+Documentación del levantamiento de información y de los requisitos del sistema para el área de pasantías de la UNEFA, núcleo de Turén.
+
+## Estado actual
+
+- El sistema registra tutorías de pasantía por periodo, con foco en los docentes.
+- Permite consultar por cédula del docente y muestra todos los periodos acumulados en un solo cuadro, sin distinguir el rol del tutor.
+- Resguarda la información para que el departamento emita las constancias de forma manual; el sistema no emite constancias ni genera el PDF.
+- Migra el histórico de periodos pasados desde los Excel, según respaldos recuperables y reincorporación de personal.
+- Cubre solo el núcleo de Turén, todas sus carreras, incluida enfermería, con pasantías hospitalarias y comunitarias.
+- Lo usarían unas 3 personas: coordinador académico, responsable de pasantías y apoyo administrativo.
+- No inscribe estudiantes, no gestiona todo el proceso de la pasantía, no se integra con SICEU y no incluye cartas de culminación ni de postulación.
+
+## Documentos
+
+- [ERS.md](docs/ERS.md) — especificación de requisitos de software: 21 requisitos funcionales, 10 no funcionales, 10 reglas de negocio, modelo de datos, interfaces y trazabilidad.
+- [Informe.md](docs/Informe.md) — informe final del levantamiento: problema, alcance, datos, usuarios, flujo, constancias, cobertura, hallazgos y decisiones.
+- [Levantamiento.md](docs/Levantamiento.md) — cuestionario original de 75 preguntas con sus estados, las rondas de confirmación RC-1 a RC-12 y RA-1 a RA-11, y el anexo de uso del cuestionario.
+
+## Cobertura del levantamiento
+
+| Ronda | Resultado |
+|---|---|
+| Primera | 75 preguntas: 23 respondidas, 22 parciales y 30 pendientes; las 52 parciales o pendientes quedaron cerradas el 11/12/2026. |
+| Segunda | 18 respuestas: 16 completas, 2 incompletas solo por entrega pendiente de archivos, 0 sin respuesta. |
+| Tercera | 5 respuestas (RC-8 a RC-12): 4 decisiones y 1 tema omitido por decisión del equipo. |
+
+## Pendiente y decisiones abiertas
+
+- Adjuntar un modelo real de constancia ya emitida (RA-7).
+- Recibir 2 o 3 archivos Excel de periodos distintos para estimar el esfuerzo de carga (RA-9).
+- Definir nube frente a operación sin conexión; el tema se omitió del planteamiento inicial por decisión del equipo y sigue abierto.
+- Definir quién paga el alojamiento y quién da soporte.
+- No especificado en las fuentes: rendimiento, frecuencia de respaldo, recuperación, contraseñas, auditoría y disponibilidad.
+
+## Estructura
+
+```
+docs/
+├── ERS.md
+├── Informe.md
+└── Levantamiento.md
+.opencode/
+├── agents/
+└── opencode.jsonc
+README.md
+```
+
+La carpeta `.opencode/` se mantiene en la raíz del repositorio porque OpenCode descubre los agentes y la configuración del proyecto desde esa ubicación.
+
+## Uso
+
+Consultar `ERS.md` para los requisitos, `Informe.md` para el entendimiento general y `Levantamiento.md` para el detalle de las preguntas y las respuestas. Las tres fechas de referencia son 10/12/2026, 11/12/2026 y 19/12/2026, en zona horaria UTC-04:00 (hora estándar de Venezuela).
