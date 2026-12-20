@@ -10,7 +10,7 @@
 
 ## 1. Resumen ejecutivo
 
-El principio rector de este ADR es **datos soberanos, capa delgada**: el activo durable es el archivo SQLite y su esquema explícito, no el runtime, el empaquetado ni la interfaz. El reemplazo futuro de la aplicación se asume como el escenario probable de ciclo de vida, con horizonte de 10–20 años, porque el sistema no tendrá mantenedor continuo por defecto y lo más probable es que nunca reciba actualizaciones incrementales frecuentes.
+El principio rector de este ADR es **datos soberanos, capa delgada**: el activo durable es el archivo SQLite y su esquema explícito, no el runtime, el empaquetado ni la interfaz. Como aspiración de diseño, se busca que los datos puedan conservarse y consultarse durante 10–20 años; el reemplazo futuro de la aplicación es una posibilidad, no un plan confirmado ni una garantía.
 
 La aplicación actual es una capa delgada sobre el esquema, las vistas y las reglas de datos. La elección de tecnología se subordina a que el archivo siga conservando su contenido, su estructura y su trazabilidad si la interfaz cambia o si otra aplicación reemplaza a la actual con el tiempo.
 
@@ -39,7 +39,7 @@ Aclaración importante: **RNF-09 deja el rendimiento sin especificar** (tiempos 
 
 La combinación Python + `uv` busca un entorno reproducible y ligero: la misma resolución de dependencias puede reconstruirse en desarrollo y en el equipo destino sin arrastrar una herramienta pesada. Frente a `pip` + `venv`, `uv` reduce la ceremonia de creación y sincronización; frente a Poetry, evita una capa de configuración adicional para un equipo de unas 3 personas.
 
-Se adopta **Python 3.13/3.14** y se evita **3.15 sin validar en las máquinas destino**: en un Intel Celeron ~1 GHz con 4 GB de RAM, cualquier cambio de versión debe comprobarse antes de prometerse. Como **RNF-09 no especifica rendimiento** y **RNF-10 deja freq/recuperación/contraseñas/auditoría/disponibilidad y soporte sin especificar**, no se fijan tiempos ni métricas: se elige lo que puede verificarse en destino. Para la longevidad de 10–20 años, Python y el entorno son reemplazables; el contrato de datos no depende de ellos.
+Se adopta **Python 3.13/3.14** y se evita **3.15 sin validar en las máquinas destino**: en un Intel Celeron ~1 GHz con 4 GB de RAM, cualquier cambio de versión debe comprobarse antes de prometerse. Como **RNF-09 no especifica rendimiento** y **RNF-10 deja freq/recuperación/contraseñas/auditoría/disponibilidad y soporte sin especificar**, no se fijan tiempos ni métricas: se elige lo que puede verificarse en destino. Como aspiración de diseño, Python y el entorno deben ser reemplazables sin afectar el contrato de datos.
 
 **Trazabilidad:** RNF-09 (rendimiento no especificado), RNF-10 (aspectos operativos no especificados / decisión abierta), RF-14 y RNF-01 (alcance de acceso reducido).
 
@@ -53,7 +53,7 @@ Frente a PyQt/wxPython se evita una dependencia gráfica externa y su huella; fr
 
 ### 3.3 SQLite
 
-SQLite requiere **ningún servicio**: es un archivo único con `schema.sql` explícito, `PRAGMA foreign_keys = ON`, vistas estables y una política de respaldo que deberá implementar la aplicación. Esto simplifica la operación sin administrador de base de datos y mantiene el modelo físico legible y portable durante 10–20 años.
+SQLite requiere **ningún servicio**: es un archivo único con `schema.sql` explícito, `PRAGMA foreign_keys = ON`, vistas estables y una política de respaldo que deberá implementar la aplicación. Esto simplifica la operación sin administrador de base de datos y facilita conservar el modelo físico legible y portable como aspiración de diseño a largo plazo, sin convertir ese horizonte en una garantía.
 
 **Estado verificado del esquema:** `PRAGMA foreign_keys = ON` existe en `schema.sql`; el modo WAL no se configura ni se adopta. WAL en una carpeta compartida SMB o almacenamiento de red no se considera seguro para concurrencia multi-PC. La operación prevista es con una base local por equipo o por turnos, un único escritor e intercambio controlado de respaldos. Cualquier evaluación de WAL se limita a una base local y requiere configuración y verificación en la conexión/apertura. El DDL no implementa por sí solo todas las reglas RN: RN-02, la validación real de `fecha_registro`, el registro de quién carga/asigna y el estado de respaldo requieren candados adicionales o responsabilidad explícita de la aplicación.
 
@@ -131,7 +131,7 @@ Estas decisiones del ERS reducen el stack porque **prohíben** dependencias ente
 
 - Modelo real de constancia (RA-7).
 - 2 o 3 archivos Excel reales (RA-9).
-- Quién valida que la migración quedó correcta (E7, ERS sección 8).
+- E7 quedó sin respuesta y CERRADA en la primera ronda; no se infiere quién valida que la migración quedó correcta ni se reabre esa pregunta (ERS sección 8).
 
 **No especificado:**
 

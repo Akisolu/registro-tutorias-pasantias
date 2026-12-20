@@ -2,7 +2,7 @@
 
 **Fecha de emisión:** 19/12/2026
 
-**Última actualización:** 19/12/2026 22:45:14 -04:00.
+**Última actualización:** 20/12/2026 14:56:49 -04:00.
 
 **Zona horaria:** UTC-04:00 (hora estándar de Venezuela).
 
@@ -11,7 +11,7 @@
 ## Documentos fuente
 
 - `Levantamiento.md` — cuestionario de 75 preguntas, respuestas de la Prof. Ana Ehresmann y segunda ronda de confirmación integrada el 19/12/2026.
-- Segunda ronda de confirmación del entendimiento (19/12/2026): 18 respuestas de la Prof. Ana Ehresmann, integradas en `Levantamiento.md`. El mensaje original fue retirado del repo.
+- Segunda ronda de confirmación del entendimiento (19/12/2026): 18 respuestas de la Prof. Ana Ehresmann, integradas en `Levantamiento.md`.
 - Tercera ronda de cierre de confirmaciones rápidas (19/12/2026 22:45:14 -04:00): cinco respuestas de la Prof. Ana Ehresmann (RC-8 a RC-12), integradas en `Levantamiento.md`.
 
 Nota: este informe no incorpora datos de otras fuentes. Las cifras y los estados proceden del documento fuente y de las rondas integradas en él. Todo punto se presenta como **decidido**, **pendiente de archivo** o **abierto**, sin presentar como cerrado lo que no lo está. Las referencias RC-1 a RC-12 y RA-1 a RA-11 corresponden a las rondas de confirmación; las referencias A1 a H11 y la numeración 1 a 75, a la primera.
@@ -55,7 +55,9 @@ Nota: este informe no incorpora datos de otras fuentes. Las cifras y los estados
 - Segunda ronda: 18 preguntas — 16 completas (incluye reclasificadas), 2 incompletas solo por entrega pendiente de archivos y 0 sin respuesta.
 - Tercera ronda: 5 respuestas (RC-8 a RC-12) — 4 decisiones y 1 tema omitido por decisión del equipo.
 - Queda abierto el tipo de despliegue (nube frente a operación sin conexión), quién paga el alojamiento y quién da soporte.
-- Quedan pendientes de archivo un modelo real de constancia y dos o tres archivos de Excel.
+- Quedan pendientes de archivo un modelo real de constancia (RA-7) y dos o tres archivos de Excel (RA-9).
+- E7 (quién valida la migración) quedó sin respuesta y CERRADA en la primera ronda; no se infiere responsable ni se reabre en esta revisión.
+- RNF-09 no especifica tiempos de respuesta ni concurrencia. RNF-10 no especifica frecuencia de respaldo, recuperación, contraseñas, auditoría ni disponibilidad.
 
 ---
 
@@ -161,7 +163,7 @@ Notas sobre los datos:
 - Va con sello húmedo.
 - La administración la haría quien esté en su momento como responsable del área (pregunta 67).
 - La última palabra quedó fuera de alcance por decisión del equipo (RC-11); no se incorpora. No se definió qué otras áreas consumen la información (A9, cerrada).
-- No se definió quién da soporte ni quién paga el alojamiento (pregunta 67, cerrada; **abierto**).
+- No se definió quién da soporte ni quién paga el alojamiento; ambos asuntos siguen abiertos aunque la pregunta original se conserve como cerrada.
 
 ---
 
@@ -333,8 +335,8 @@ Nota: la segunda ronda no reabre formalmente las 52 preguntas cerradas el 11/12/
 - Nube frente a operación sin conexión: el tema se omitió del planteamiento inicial por decisión del equipo y no se resolvió en la segunda ronda; no debe presentarse como resuelto.
 - Quién paga el alojamiento, con unos 100 estudiantes proyectados para el periodo I-2027.
 - Quién da soporte al sistema.
-- Quién valida que la migración quedó correcta (E7, cerrada).
-- Frecuencia de respaldo, disponibilidad y tiempos de recuperación (pregunta 68, cerrada).
+- E7 preguntaba quién valida que la migración quedó correcta: no tuvo respuesta y quedó CERRADA en la primera ronda. No se infiere quién lo hará ni se reabre esa pregunta en esta pasada.
+- La frecuencia de respaldo, la disponibilidad y los tiempos de recuperación no se especificaron; la pregunta 68 quedó cerrada y esos vacíos no se completan por inferencia.
 
 ### Cerradas o fuera de alcance en la tercera ronda
 
@@ -368,6 +370,7 @@ Nota: la segunda ronda no reabre formalmente las 52 preguntas cerradas el 11/12/
 
 - Adjuntar un modelo real de constancia (RA-7; **pendiente de archivo**).
 - Recibir 2 o 3 archivos Excel de periodos distintos para estimar el esfuerzo de carga (RA-9; **pendiente de archivo**).
+- E7 sigue sin respuesta en el registro original y quedó CERRADA el 11/12/2026; no se reabre para asignar la validación de la migración.
 - Carrera, título del informe y ámbito ya quedaron decididos (RC-8, RC-9 y RC-12); la emisión de constancias quedó cerrada por RC-10 y la última palabra fuera de alcance por decisión del equipo (RC-11).
 - Resolver nube frente a operación sin conexión (**abierto**).
 - Definir quién paga el alojamiento y quién da soporte (**abierto**).

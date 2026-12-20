@@ -8,7 +8,7 @@
 
 ## 1. Propósito y principio rector
 
-Este documento registra el **porqué** detrás de cada decisión en `schema.sql` v2. El objetivo es que cualquier persona que abra el archivo `.db` dentro de 10 o 20 años entienda qué es una regla de negocio, qué es un candado documental y qué se dejó flexible de forma deliberada para evitar mantenimiento innecesario en un entorno sin administrador de base de datos (DBA).
+Este documento registra el **porqué** detrás de cada decisión en `schema.sql` v2. La aspiración de diseño es que cualquier persona pueda seguir comprendiendo el archivo `.db` después de varios años, incluido un horizonte orientativo de 10 o 20 años. Ese horizonte no es una garantía ni supone confirmaciones de mantenimiento. El objetivo aquí es que pueda distinguir qué es una regla de negocio, qué es un candado documental y qué se dejó flexible de forma deliberada para evitar mantenimiento innecesario en un entorno sin administrador de base de datos (DBA).
 
 ## 1.1 Flexibilidad pragmática sin mantenedor continuo
 

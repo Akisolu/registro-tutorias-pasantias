@@ -232,7 +232,7 @@ El sistema no genera una salida PDF de la constancia.
 - No se indicó cuántos archivos hay, desde qué año ni quién los custodia. (E2, pregunta 42)
 - Se desconoce la estructura real de los archivos Excel y si comparten estructura. (E3, pregunta 43)
 - Falta recibir 2 o 3 archivos Excel de periodos distintos para estimar el esfuerzo exacto de carga. (RA-9; E3)
-- No se definió quién valida que la migración quedó correcta. (E7, pregunta 47)
+- E7 quedó sin respuesta y CERRADA en la primera ronda; no se infiere quién valida que la migración quedó correcta. (pregunta 47)
 - No se inventan cantidades ni años adicionales a los registrados en las fuentes.
 
 ## 9. Decisiones pendientes y restricciones abiertas

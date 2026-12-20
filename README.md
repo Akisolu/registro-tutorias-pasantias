@@ -11,6 +11,8 @@ Documentación del levantamiento de información y de los requisitos del sistema
 - Cubre solo el núcleo de Turén, todas sus carreras, incluida enfermería, con pasantías hospitalarias y comunitarias.
 - Lo usarían unas 3 personas: coordinador académico, responsable de pasantías y apoyo administrativo.
 - No inscribe estudiantes, no gestiona todo el proceso de la pasantía, no se integra con SICEU y no incluye cartas de culminación ni de postulación.
+- `schema.sql` en la raíz es el esquema autoritativo; `docs/schema.sql` es su copia documental exacta. La tabla `caso_tutores` usa la clave primaria compuesta `(caso_id, rol)` y además aplica `UNIQUE (caso_id, docente_id)`, cuya pertinencia está pendiente de confirmar.
+- El esquema es una base física vigente, no una implementación completa de todos los requisitos: RN-02 y otros controles siguen dependiendo de la aplicación o de decisiones pendientes.
 
 ## Documentos
 
@@ -35,8 +37,10 @@ Documentación del levantamiento de información y de los requisitos del sistema
 - Recibir 2 o 3 archivos Excel de periodos distintos para estimar el esfuerzo de carga (RA-9).
 - Definir nube frente a operación sin conexión; el tema se omitió del planteamiento inicial por decisión del equipo y sigue abierto.
 - Definir quién paga el alojamiento y quién da soporte.
-- Definir quién valida que la migración quedó correcta (E7).
-- No especificado en las fuentes: rendimiento, frecuencia de respaldo, recuperación, contraseñas, auditoría y disponibilidad.
+- E7 (quién valida la migración) quedó sin respuesta y CERRADA en la primera ronda; no se infiere responsable ni se reabre en esta revisión.
+- RNF-09 no especifica tiempos de respuesta ni concurrencia. RNF-10 no especifica frecuencia de respaldo, recuperación, contraseñas, auditoría ni disponibilidad; quién da soporte sigue abierto.
+
+El esquema no configura WAL. No se debe usar WAL para concurrencia multi-PC sobre SMB o almacenamiento de red; hasta que se decida la topología, no se presupone acceso concurrente entre equipos. La contingencia Windows 7 no está confirmada.
 
 ## Estructura documental y componentes citados
 

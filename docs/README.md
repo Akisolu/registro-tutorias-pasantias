@@ -16,8 +16,8 @@ Esta carpeta contiene la documentación de referencia del proyecto: desde el lev
 ## Regla de trabajo (baseline congelado)
 
 - **`ERS.md` y `stack.md` son la referencia activa.** No se reabren las 52 preguntas cerradas de la primera ronda salvo que aparezca un dato nuevo que contradiga una regla de negocio.
-- **Datos soberanos, capa delgada.** El activo que debe sobrevivir 10–20 años es el archivo SQLite y su esquema explícito; la interfaz y el empaquetado son reemplazables.
-- **Sistema sin mantenimiento continuo.** Se asume por defecto que el sistema no tendrá mantenedor continuo ni recibirá actualizaciones frecuentes de código. Lo más probable es que, al necesitar cambios, sea sustituido por una aplicación nueva; por eso el modelo de datos y el archivo SQLite deben seguir siendo legibles y utilizables sin depender de la implementación actual.
+- **Datos soberanos, capa delgada.** Se prioriza que el archivo SQLite y su esquema explícito sigan siendo legibles con independencia de la interfaz, el empaquetado o el runtime. El horizonte de 10–20 años es una aspiración de diseño, no una garantía.
+- **Ciclo de vida.** No se presupone mantenimiento continuo ni un ritmo de actualizaciones. Una aplicación futura podría sustituir a la actual, pero no es un plan ni una decisión confirmada; el esquema evita acoplar los datos a una implementación particular.
 - **Anti-over-engineering.** Se evitan abstracciones, servicios o candados rígidos que no resuelvan problemas confirmados. Los puertos de dominio existentes delimitan el acceso a repositorios, lectura de Excel y respaldos; no presuponen una infraestructura concreta. Las reglas y excepciones se mantienen en el nivel que aporta valor verificable, sin imponer mantenimiento innecesario sobre el esquema.
 - **Cambios de alcance:** cualquier solicitud nueva o comentario de pasillo se documenta primero como cambio en `ERS.md` (y en `stack.md` si afecta tecnología) antes de modificar código.
 
@@ -34,4 +34,7 @@ Esta carpeta contiene la documentación de referencia del proyecto: desde el lev
 
 - **Archivos reales de Excel (RA-9):** faltan 2 o 3 archivos de periodos distintos para estimar y ajustar el importador.
 - **Modelo físico de constancia (RA-7):** falta un ejemplo real ya emitido para verificar el orden de los datos mostrados en pantalla.
-- **Decisiones abiertas:** nube frente a operación sin conexión, quién paga el alojamiento / da soporte, quién valida la migración (`E7`) y la política de respaldos (`RNF-10`).
+- **Decisiones abiertas:** nube frente a operación sin conexión, quién paga el alojamiento y quién da soporte.
+- **Pendientes sin inferir:** modelo real de constancia (RA-7), 2 o 3 archivos Excel reales (RA-9). E7 (quién valida la migración) quedó sin respuesta y CERRADA en la primera ronda; no se reabre ni se infiere responsable. RNF-09 no especifica tiempos de respuesta ni concurrencia; RNF-10 no especifica frecuencia de respaldo, recuperación, contraseñas, auditoría ni disponibilidad.
+
+El esquema no configura WAL. No se debe usar WAL para concurrencia multi-PC sobre SMB/almacenamiento de red. La contingencia Windows 7 no está confirmada.
