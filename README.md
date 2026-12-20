@@ -17,6 +17,9 @@ Documentación del levantamiento de información y de los requisitos del sistema
 - [ERS.md](docs/ERS.md) — especificación de requisitos de software: 21 requisitos funcionales, 10 no funcionales, 10 reglas de negocio, modelo de datos, interfaces y trazabilidad.
 - [Informe.md](docs/Informe.md) — informe final del levantamiento: problema, alcance, datos, usuarios, flujo, constancias, cobertura, hallazgos y decisiones.
 - [Levantamiento.md](docs/Levantamiento.md) — cuestionario original de 75 preguntas con sus estados, las rondas de confirmación RC-1 a RC-12 y RA-1 a RA-11, y el anexo de uso del cuestionario.
+- [stack.md](docs/stack.md) — ADR-001 del stack técnico y de la contingencia Windows 7.
+- [schema-adr.md](docs/schema-adr.md) — ADR-002 del esquema SQLite y de sus pendientes físicos.
+- [schema.sql](docs/schema.sql) — copia documental del esquema autoritativo en la raíz (`schema.sql`).
 
 ## Cobertura del levantamiento
 
@@ -32,19 +35,28 @@ Documentación del levantamiento de información y de los requisitos del sistema
 - Recibir 2 o 3 archivos Excel de periodos distintos para estimar el esfuerzo de carga (RA-9).
 - Definir nube frente a operación sin conexión; el tema se omitió del planteamiento inicial por decisión del equipo y sigue abierto.
 - Definir quién paga el alojamiento y quién da soporte.
+- Definir quién valida que la migración quedó correcta (E7).
 - No especificado en las fuentes: rendimiento, frecuencia de respaldo, recuperación, contraseñas, auditoría y disponibilidad.
 
-## Estructura
+## Estructura documental y componentes citados
 
 ```
 docs/
 ├── ERS.md
 ├── Informe.md
-└── Levantamiento.md
+├── Levantamiento.md
+├── README.md
+├── schema-adr.md
+├── schema.sql
+└── stack.md
+src/
+└── domain/
+    └── ports.py
 .opencode/
 ├── agents/
 └── opencode.jsonc
 README.md
+schema.sql
 ```
 
 La carpeta `.opencode/` se mantiene en la raíz del repositorio porque OpenCode descubre los agentes y la configuración del proyecto desde esa ubicación.

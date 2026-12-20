@@ -10,7 +10,9 @@
 
 ## 1. Resumen ejecutivo
 
-El principio rector de este ADR es **datos soberanos, capa delgada**: los datos son el activo que debe sobrevivir 10–20 años donde no se espera mantenedor, donde es mas probable que el sistema sea reemplazado a actualizado y la aplicación es una capa delgada sobre un esquema SQL explícito. La elección de tecnología se subordina a que el esquema, las vistas y las reglas de negocio puedan conservarse y consultarse incluso si la interfaz o el empaquetado cambian con el tiempo.
+El principio rector de este ADR es **datos soberanos, capa delgada**: el activo durable es el archivo SQLite y su esquema explícito, no el runtime, el empaquetado ni la interfaz. El reemplazo futuro de la aplicación se asume como el escenario probable de ciclo de vida, con horizonte de 10–20 años, porque el sistema no tendrá mantenedor continuo por defecto y lo más probable es que nunca reciba actualizaciones incrementales frecuentes.
+
+La aplicación actual es una capa delgada sobre el esquema, las vistas y las reglas de datos. La elección de tecnología se subordina a que el archivo siga conservando su contenido, su estructura y su trazabilidad si la interfaz cambia o si otra aplicación reemplaza a la actual con el tiempo.
 
 El stack aprobado es: **Python + uv + Tkinter/ttk + SQLite + openpyxl en modo `read_only` + ruff/typecheck/pytest + PyInstaller `--onedir`**.
 
@@ -25,7 +27,7 @@ Aclaración importante: **RNF-09 deja el rendimiento sin especificar** (tiempos 
 | Lenguaje y entorno | Python 3.13/3.14; evitar 3.15 sin validar en las máquinas destino | Python 3.15 sin validación previa en el equipo destino | Las versiones intermedias son las que pueden probarse en el Celeron/4 GB; 3.15 no se adopta sin evidencia en destino (RNF-09, RNF-10). |
 | Gestión de dependencias | `uv` | `pip` + `venv`; Poetry | Entorno reproducible y ligero, con menos ceremonia que Poetry en un equipo con pocas personas. |
 | Interfaz | Tkinter/ttk; prototipo `a.py` en la raíz, verificado con `ttk.Treeview`, tema `vista` con *fallback*, fuente Segoe UI con *fallback* y sin emisión de PDF | PyQt/wxPython; Web/Electron | Está en la biblioteca estándar, evita navegador y servidor y ya fue validado en el prototipo (RF-07, RF-08, RF-09, RF-14, RNF-01). |
-| Base de datos | SQLite con `schema.sql` explícito, `PRAGMA foreign_keys = ON`, WAL, vistas estables y respaldos atómicos | PostgreSQL/MySQL | Un solo archivo, sin servicio ni administración; el esquema y las vistas son el contrato durable (RF-01 a RF-06, RF-19, RF-20, RN-01..RN-10, RNF-06). |
+| Base de datos | SQLite con `schema.sql` explícito, `PRAGMA foreign_keys = ON`, vistas estables y respaldo definido por la aplicación | PostgreSQL/MySQL | Un solo archivo, sin servicio ni administración; el esquema aporta estructura y claves estables, pero no implementa por sí solo todas las reglas RN ni la política operativa de respaldo (RF-01 a RF-06, RF-19, RF-20, RN-01..RN-10, RNF-06). |
 | Excel / migración | `openpyxl` con `read_only=True`; sin `pandas` en *runtime* | `pandas` en *runtime* | Lectura por *streaming* con bajo consumo de RAM frente a `pandas`, en un equipo de 4 GB (RF-13); sujeto a RA-9 pendiente. |
 | Calidad | `ruff`, `mypy`/`pyright`, `pytest` | Sin herramientas de calidad o verificación manual | Se ejecutan en desarrollo, no en el equipo destino; detectan errores antes del despliegue sin cargar la máquina del usuario. |
 | Validación | `dataclasses` y validadores puros; `pydantic` solo si se acepta el *trade-off* de arranque | `pydantic` por defecto | Los validadores puros no añaden costo de importación/arranque en el Celeron; `pydantic` queda como opción condicionada (RF-06, RF-07, RF-09, RN-02, RN-04, RN-05). |
@@ -51,7 +53,13 @@ Frente a PyQt/wxPython se evita una dependencia gráfica externa y su huella; fr
 
 ### 3.3 SQLite
 
-SQLite requiere **ningún servicio**: es un archivo único con `schema.sql` explícito, `PRAGMA foreign_keys = ON`, WAL, vistas estables y respaldos atómicos. Eso simplifica el respaldo y la recuperación en un entorno sin administrador de base de datos, y mantiene el contrato de datos legible y portable durante 10–20 años.
+SQLite requiere **ningún servicio**: es un archivo único con `schema.sql` explícito, `PRAGMA foreign_keys = ON`, vistas estables y una política de respaldo que deberá implementar la aplicación. Esto simplifica la operación sin administrador de base de datos y mantiene el modelo físico legible y portable durante 10–20 años.
+
+**Estado verificado del esquema:** `PRAGMA foreign_keys = ON` existe en `schema.sql`; el modo WAL no se configura ni se adopta. WAL en una carpeta compartida SMB o almacenamiento de red no se considera seguro para concurrencia multi-PC. La operación prevista es con una base local por equipo o por turnos, un único escritor e intercambio controlado de respaldos. Cualquier evaluación de WAL se limita a una base local y requiere configuración y verificación en la conexión/apertura. El DDL no implementa por sí solo todas las reglas RN: RN-02, la validación real de `fecha_registro`, el registro de quién carga/asigna y el estado de respaldo requieren candados adicionales o responsabilidad explícita de la aplicación.
+
+**Concurrencia en red:** SQLite con WAL en una carpeta compartida SMB o en almacenamiento de red no se considera seguro para concurrencia multi-PC. El despliegue debe limitarse a una base local por equipo o a operación por turnos, con un único escritor y intercambio controlado de respaldos. No se adopta sincronización ni repositorio de archivos compartidos como solución de concurrencia; no se asignan métricas de concurrencia porque `RNF-09` no las especifica.
+
+**Interfaz Tkinter:** las operaciones de lectura o escritura que puedan prolongarse se ejecutan en `threading`, publicando resultados en `queue.Queue`; el hilo de UI los consume mediante `after()` y actualiza `ttk.Treeview` o formularios sin congelarse. Las escrituras SQLite se serializan con un único flujo de aplicación, `busy_timeout` y manejo explícito de `database is locked`; no se realizan escrituras desde workers sobre controles Tkinter.
 
 En un Celeron con 4 GB, no ejecutar un motor de base de datos como servicio reduce consumo y puntos de falla. Frente a PostgreSQL/MySQL se descartan la instalación, el servicio y la administración continua, que no se justifican para unas 3 personas. Los respaldos atómicos y el esquema explícito responden a la necesidad de que la información siga disponible aunque se dañe un equipo; la granularidad de ese respaldo queda sujeta a lo no especificado en RNF-10.
 
@@ -61,7 +69,7 @@ En un Celeron con 4 GB, no ejecutar un motor de base de datos como servicio redu
 
 La migración del histórico usa `openpyxl` con `read_only=True`, que **lee por *streaming*** y mantiene bajo el consumo de memoria frente a `pandas` en *runtime*. En un equipo de 4 GB, cargar todo un libro en memoria es un riesgo innecesario cuando solo se importan periodos pasados.
 
-El contrato de datos —cédula, nombres, apellidos, carrera, título del informe, periodo, fecha, empresa, RIF, dirección y los tres tutores con su rol— se aplica tanto a la carga manual como a la importación, conforme a las reglas `RN-01` a `RN-10`. Esta decisión **depende de RA-9 pendiente**: aún faltan 2 o 3 archivos Excel reales y se desconoce su estructura, por lo que no se fijan cantidades, años ni forma de columnas.
+El modelo físico concentra cédula, nombres, apellidos, carrera, título del informe, periodo, fecha, empresa, RIF, dirección y tutores. Su aplicación a carga manual e importación sigue pendiente de implementar y validar; no todas las reglas `RN-01` a `RN-10` quedan protegidas por el DDL actual. Esta decisión **depende de RA-9 pendiente**: aún faltan 2 o 3 archivos Excel reales y se desconoce su estructura, por lo que no se fijan cantidades, años ni forma de columnas.
 
 **Trazabilidad:** RF-13 (migración desde Excel), RN-01 a RN-10 (contrato de datos y reglas de negocio); dependencia explícita de RA-9 (Pendiente).
 
@@ -89,7 +97,7 @@ Estas decisiones del ERS reducen el stack porque **prohíben** dependencias ente
 - **Sin integración con SICEU** (RNF-08) → no se incluye cliente API ni integración con ese sistema.
 - **Sin módulos de capítulos, horas, asistencia, evaluaciones ni cartas** (RF-18, RN-09) → no se construyen esos módulos.
 - **Consulta acumulada sin distinción de rol** (RF-07, RF-08, RN-04, RN-05) → una sola vista consolidada, sin filtros por tutor académico, metodológico o institucional.
-- **Estado pendiente por falta de respaldo** (RF-20, RN-10) → el estado «pendiente» se refleja como columna/estado en el contrato de datos.
+- **Estado pendiente por falta de respaldo** (RF-20, RN-10) → existe una columna en el esquema, pero `respaldo_completo` usa `DEFAULT 1`; el flujo que impida marcar respaldo completo sin verificarlo sigue pendiente.
 - **Núcleo Turén con enfermería hospitalaria y comunitaria** (RF-17, RF-21) → se trata como regla de dominio, no como otro núcleo ni como módulos adicionales.
 
 ## 4. Riesgos y trade-offs asumidos
@@ -99,6 +107,7 @@ Estas decisiones del ERS reducen el stack porque **prohíben** dependencias ente
 - **Ausencia de red/nube definida.** RNF-07 solo registra la preferencia de alojamiento gratuito; nube frente a operación sin conexión es **Decisión abierta** (ERS sección 9). No se diseña sincronización.
 - **RNF-09 y RNF-10 sin especificar.** No hay tiempos de respuesta, concurrencia, frecuencia de respaldo, recuperación, contraseñas, auditoría, disponibilidad ni soporte definidos; no se inventan valores.
 - **Modelo físico de constancia pendiente de archivo (RA-7).** El sistema solo resguarda datos; no genera salida de constancia.
+- **Consistencia de referencias:** `RA-7` identifica la ausencia de un modelo real de constancia y la exigencia de emitir manualmente; `RA-9` identifica los archivos Excel reales pendientes para migrar. Ambas referencias se mantienen con esos alcances y no se convierten en decisiones de diseño adicionales.
 - **Tkinter depende del Tk del sistema.** Mitigado por el prototipo verificado y por la rama de regresión; **no se asume Tk 9**.
 - **`--onedir` ocupa más espacio que `--onefile`.** Se acepta a cambio de arranque y mantenibilidad.
 
@@ -132,11 +141,12 @@ Estas decisiones del ERS reducen el stack porque **prohíben** dependencias ente
 
 **Supuesto NO confirmado:** este plan aplica solo **si al desplegar en Turén se confirma Windows 7 en lugar de Windows 10**. No se afirma que Windows 7 esté confirmado.
 
-**Regla inviolable:** el contrato de datos permanece intacto. SQLite, `schema.sql`, las vistas y las reglas `RN-01` a `RN-10` del ERS **no se modifican** en esta contingencia.
+**Regla inviolable:** el contrato de datos y el alcance del ERS permanecen intactos. Esta contingencia no modifica `schema.sql`, las vistas ni las reglas `RN-01` a `RN-10` ni convierte candados pendientes en decisiones cerradas.
 
 **Cambios acotados en la rama de regresión:**
 
 - Python **3.8.x** (arquitectura del equipo), sin introducir versiones no validadas en destino.
+- Crear un `venv` con Python 3.8.x; no usar `uv` en la rama/entorno de contingencia.
 - `requirements-win7.txt` anclado, para fijar las dependencias compatibles.
 - Tkinter/ttk sin dependencias exclusivas de Tk 9.
 - Validación con `dataclasses` y funciones puras en lugar de librerías modernas incompatibles.
@@ -148,8 +158,9 @@ Estas decisiones del ERS reducen el stack porque **prohíben** dependencias ente
 **Checklist sugerido** (solo pasos verificables; no se inventan comandos):
 
 - Confirmar la versión de Python y de Tk en el equipo destino.
-- Ejecutar `PRAGMA foreign_keys = ON` y comprobar el modo WAL.
-- Validar las vistas y las reglas `RN-01`..`RN-10` con datos de prueba.
+- Ejecutar `PRAGMA foreign_keys = ON`.
+- No usar WAL sobre una carpeta SMB o almacenamiento de red para concurrencia multi-PC. Si se evalúa WAL para una base local, activarlo y verificarlo explícitamente en la conexión/apertura; esta configuración no está contenida en `schema.sql`.
+- Validar las vistas y las reglas implementables; documentar separadamente las que siguen delegadas a UI/proceso.
 - Verificar la lectura de Excel con `read_only=True`.
 - Verificar el arranque del empaquetado `--onedir`.
 - Confirmar que `domain/`, `db/` e `importers/` no importan `tkinter` ni módulos de UI.

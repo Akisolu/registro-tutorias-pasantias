@@ -125,8 +125,7 @@ CREATE TABLE IF NOT EXISTS caso_tutores (
     -- el mismo caso. Si se necesitan varios roles alternativos, migrar a
     -- tabla catálogo `roles` (ver ADR-002 §2.10).
     CHECK (
-        rol IS NULL             -- ← siempre falso: rol es NOT NULL
-        OR rol != 'otro'
+        rol != 'otro'
         OR (rol_nota IS NOT NULL AND length(trim(rol_nota)) > 0)
     )
 );

@@ -13,6 +13,8 @@ Sirve de base para la fase de diseño una vez resueltas las decisiones abiertas.
 
 No incorpora datos de otras fuentes.
 
+**Nota de revisión física (20/12/2026):** este documento define requisitos y reglas; no certifica por sí solo que cada requisito esté implementado en el esquema físico. La revisión de `schema.sql` distinguió los requisitos vigentes de los candados todavía pendientes: RN-02 requiere exactamente tres tutores por caso, pero el esquema actual permite casos sin asignaciones y admite `otro`; el esquema tampoco registra quién carga ni quién decide las asignaciones.
+
 ### 1.2 Alcance
 
 El sistema registra las tutorías de pasantía por periodo, con foco en los docentes.

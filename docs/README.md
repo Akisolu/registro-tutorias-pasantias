@@ -1,6 +1,6 @@
 # Documentación — Sistema de registro de tutorías de pasantías (Núcleo Turén)
 
-Esta carpeta contiene la fuente de verdad del proyecto: desde el levantamiento inicial hasta las decisiones técnicas que guían la implementación.
+Esta carpeta contiene la documentación de referencia del proyecto: desde el levantamiento inicial hasta las decisiones técnicas que guían la implementación. El esquema SQLite autoritativo es `../schema.sql`; `schema.sql` en esta carpeta es su copia documental.
 
 ## Índice de documentos
 
@@ -8,6 +8,8 @@ Esta carpeta contiene la fuente de verdad del proyecto: desde el levantamiento i
 |---|---|---|
 | `ERS.md` | **Especificación de Requisitos de Software.** Define el alcance, requisitos funcionales (`RF-xx`), no funcionales (`RNF-xx`), reglas de negocio (`RN-xx`) y modelo de datos. | Base vigente (sujeto a decisiones abiertas en §9). |
 | `stack.md` | **ADR-001: Stack técnico.** Documenta las elecciones de tecnología (Python + `uv` + Tkinter/`ttk` + SQLite + `openpyxl` + PyInstaller `--onedir`), el principio de *datos soberanos, capa delgada* y la contingencia para Windows 7. | Aceptado para la rama principal. |
+| `schema-adr.md` | **ADR-002: Esquema SQLite.** Justifica las decisiones físicas de `schema.sql` y distingue entre candados implementados, validación delegada a la aplicación y pendientes explícitos. | Base aceptada con limitaciones y pendientes explícitos. |
+| `schema.sql` | Copia documental del esquema SQLite autoritativo en la raíz (`../schema.sql`). | Debe mantenerse idéntica al archivo raíz. |
 | `Informe.md` | **Informe final de levantamiento.** Consolida lo relevado y confirmado en las tres rondas (19/12/2026). | Histórico consolidado. |
 | `Levantamiento.md` | **Cuestionario y registro de respuestas.** Contiene las 75 preguntas de la primera ronda, las 18 de la segunda y las 5 de la tercera (`RC-8` a `RC-12`). | Registro histórico (no reabrir las 52 preguntas cerradas). |
 
@@ -15,6 +17,8 @@ Esta carpeta contiene la fuente de verdad del proyecto: desde el levantamiento i
 
 - **`ERS.md` y `stack.md` son la referencia activa.** No se reabren las 52 preguntas cerradas de la primera ronda salvo que aparezca un dato nuevo que contradiga una regla de negocio.
 - **Datos soberanos, capa delgada.** El activo que debe sobrevivir 10–20 años es el archivo SQLite y su esquema explícito; la interfaz y el empaquetado son reemplazables.
+- **Sistema sin mantenimiento continuo.** Se asume por defecto que el sistema no tendrá mantenedor continuo ni recibirá actualizaciones frecuentes de código. Lo más probable es que, al necesitar cambios, sea sustituido por una aplicación nueva; por eso el modelo de datos y el archivo SQLite deben seguir siendo legibles y utilizables sin depender de la implementación actual.
+- **Anti-over-engineering.** Se evitan abstracciones, servicios o candados rígidos que no resuelvan problemas confirmados. Los puertos de dominio existentes delimitan el acceso a repositorios, lectura de Excel y respaldos; no presuponen una infraestructura concreta. Las reglas y excepciones se mantienen en el nivel que aporta valor verificable, sin imponer mantenimiento innecesario sobre el esquema.
 - **Cambios de alcance:** cualquier solicitud nueva o comentario de pasillo se documenta primero como cambio en `ERS.md` (y en `stack.md` si afecta tecnología) antes de modificar código.
 
 ## Límites explícitos (lo que NO hace el sistema)

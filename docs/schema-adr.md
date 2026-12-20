@@ -1,6 +1,6 @@
 # ADR-002: Diseño y justificación del esquema de base de datos (`schema.sql` v2)
 
-**Estado:** Aceptado como base para implementación (con 4 pendientes explícitos).
+**Estado:** Aceptado como base para implementación (con limitaciones y pendientes explícitos tras la revisión física del esquema).
 
 **Fecha:** 20/12/2026 (UTC-04:00)
 
@@ -10,11 +10,28 @@
 
 Este documento registra el **porqué** detrás de cada decisión en `schema.sql` v2. El objetivo es que cualquier persona que abra el archivo `.db` dentro de 10 o 20 años entienda qué es una regla de negocio, qué es un candado documental y qué se dejó flexible de forma deliberada para evitar mantenimiento innecesario en un entorno sin administrador de base de datos (DBA).
 
+## 1.1 Flexibilidad pragmática sin mantenedor continuo
+
+El esquema se diseña para que el archivo SQLite siga siendo conservable y consultable aunque no exista mantenimiento continuo ni haya garantía de nuevas versiones de la aplicación. Esto favorece decisiones simples y reversibles frente a abstracciones o disparadores que requerirían administración futura.
+
+- **RN-02 sin trigger de completitud:** `caso_tutores` no exige exactamente tres filas ni valida internamente que estén presentes los tres roles fijos (`RN-02`, `RF-06`). La completitud queda en la carga o en la UI, evitando que un cambio organizativo o histórico quede bloqueado por una regla rígida de base de datos sin mantenedor que la pueda ajustar.
+- **Modalidad y rol con extensiones documentadas:** `modalidad_pasantia` admite `otro` con `nota_modalidad`, y `caso_tutores.rol` admite `otro` con `rol_nota`; la nota es general en el esquema y se exige en ambos casos cuando el valor es `otro`. Esto permite registrar casos reales sin crear tablas adicionales de inmediato. Si aparecen múltiples roles o modalidades estables, una futura implementación puede migrar esas alternativas a catálogos, como el catálogo `roles`, sin alterar el principio de datos soberanos.
+- **RIF sin CHECK de formato rígido:** `empresas.rif` exige presencia y unicidad, pero no impone un formato administrativo cerrado. Así se aceptan datos históricos y variaciones reales sin bloquear cargas o requerir actualizaciones frecuentes del esquema.
+- **RESTRICT para proteger históricos:** las referencias a estudiantes, docentes, empresas y carreras usan `ON DELETE RESTRICT`, mientras que `caso_tutores` usa cascada solo sobre su caso. Esta combinación evita borrados accidentales de datos históricos y permite que una sustitución futura de la aplicación trabaje sobre un archivo íntegro.
+
+## Revisión de coherencia del esquema (20/12/2026)
+
+El esquema ejecuta en SQLite 3.50.4 y activa `PRAGMA foreign_keys = ON`; no se observan errores de claves foráneas en su estructura actual.
+
+Esta revisión **no convierte el DDL en contrato completo de todas las reglas RN**: varios requisitos siguen dependiendo de la interfaz o de procesos manuales. En particular, el esquema no garantiza RN-02 con exactamente tres tutores; no registra quién realizó una carga ni quién decidió las asignaciones; el respaldo puede quedar definido por defecto; el patrón de fecha no valida días, meses o años imposibles; y `rol='otro'` amplía el catálogo de tres roles del ERS.
+
+**Concurrencia y WAL:** `schema.sql` activa `PRAGMA foreign_keys = ON`, pero no configura WAL. WAL en una carpeta compartida SMB o almacenamiento de red no se considera seguro para concurrencia multi-PC. El despliegue documentado se limita a una base local por equipo o a operación por turnos, con un único escritor e intercambio controlado de respaldos. WAL no está adoptado; si se evalúa para una base local, su configuración y verificación corresponden a la conexión o al procedimiento de apertura, no al DDL.
+
 ## 2. Decisiones clave y su justificación
 
 ### 2.1 Identificadores subrogados (`id`) y claves naturales (`UNIQUE`)
 
-* **Decisión:** Las entidades maestras (`carreras`, `estudiantes`, `docentes`, `empresas`) y `casos_pasantia` usan `id INTEGER PRIMARY KEY AUTOINCREMENT`. La tabla de asignación `caso_tutores` usa clave compuesta `(caso_id, rol)`, por ser tabla hija sin entidad propia. Las claves naturales (`cedula`, `rif`, `nombre` de carrera) se protegen con restricciones `UNIQUE`.
+* **Decisión:** Las entidades maestras (`carreras`, `estudiantes`, `docentes`, `empresas`) y `casos_pasantia` usan `id INTEGER PRIMARY KEY AUTOINCREMENT`. La tabla de asignación `caso_tutores` no tiene `id` propio: usa `PRIMARY KEY (caso_id, rol)`, por ser tabla hija sin entidad propia. Las claves naturales (`cedula`, `rif`, `nombre` de carrera) se protegen con restricciones `UNIQUE`.
 
 * **Por qué:** Unifica el modelo y desacopla las relaciones internas de errores administrativos de tipeo. Si en el futuro hay que corregir un dígito en una cédula o RIF, se actualiza una sola fila en la tabla padre sin propagar cambios ni depender de `ON UPDATE CASCADE`.
 
@@ -70,6 +87,8 @@ Este documento registra el **porqué** detrás de cada decisión en `schema.sql`
 
 * **Por qué:** Separar explícitamente la fecha del trámite de la fecha técnica de inserción evita confusiones al migrar históricos antiguos o al auditar registros años después. El formato ISO-8601 permite índices B-tree cronológicos (`idx_casos_fecha`).
 
+* **Limitación verificada:** `fecha_registro` usa solo `GLOB '[0-9]...'`. Por ello valida la forma textual, pero admite fechas imposibles como `2026-02-30`. La aplicación o un candado posterior deberá decidir y aplicar la validación de fecha real; todavía no está implementada en el esquema.
+
 ### 2.8 `modalidad_pasantia` genérica con `'no_aplica'` y `'otro'`
 
 * **Decisión:** En lugar de una columna nombrada `modalidad_enfermeria`, se usa `modalidad_pasantia` con `CHECK (modalidad_pasantia IN ('hospitalaria', 'comunitaria', 'no_aplica', 'otro'))` y una columna `nota_modalidad` obligatoria solo cuando el valor es `'otro'`.
@@ -86,17 +105,19 @@ Este documento registra el **porqué** detrás de cada decisión en `schema.sql`
 
 * **Por qué:** El respaldo documental depende del caso y del periodo, no es una propiedad eterna del docente. Un profesor puede tener respaldo completo en `I-2026` y pendiente en `II-2026`. Mover el campo a la tabla de asignación refleja fielmente la realidad operativa (`RF-20`, `RN-10`).
 
+* **Limitación verificada:** `respaldo_completo` tiene `DEFAULT 1`. Por ello una asignación nueva puede quedar marcada como respaldada sin que exista una verificación documental real. Definir cuándo pasa a `1`, quién valida el respaldo y cuándo queda `0` es una decisión pendiente de implementación; el valor por defecto no demuestra que RN-10 esté resuelto.
+
 ### 2.10 `rol` con `CHECK` + `'otro'` y `RN-02` flexible
 
 * **Decisión:** `caso_tutores.rol` usa `CHECK (rol IN ('academico', 'metodologico', 'institucional', 'otro'))` con `rol_nota` obligatoria si es `'otro'`. No se agrega ningún *trigger* que exija exactamente 3 tutores por caso.
 
 * **Por qué:**
 
-  * El `ERS.md` define tres roles fijos (`RF-06`, `RN-02`), por lo que un `CHECK` es más simple y barato que una tabla de catálogo; añadir `'otro'` + `rol_nota` permite extensión futura sin `ALTER TABLE`.
+  * El `ERS.md` define tres roles fijos como requisito (`RF-06`, `RN-02`). El esquema admite además `'otro'` sin modificar ese requisito; cambiar el alcance a cuatro roles o dejar `'otro'` solo como extensión física requiere una decisión explícita y una actualización aprobada del ERS antes de implementarla.
 
-  * En un sistema que probablemente no tenga mantenedor dedicado, un *trigger* rígido de "exactamente 3 tutores" se convierte en un obstáculo si la norma cambia a 2 o 4 roles. La completitud pasa a ser responsabilidad del usuario/UI.
+  * No existe ningún *trigger* que exija exactamente tres tutores ni que exija una fila por cada uno de los tres roles fijos. Por ello RN-02 no está protegido por el esquema actual y sigue dependiendo de la carga manual, de la UI o de una regla futura. `caso_tutores` permite casos sin tutores y no exige académico, metodológico e institucional simultáneamente.
 
-Nota: `PRIMARY KEY (caso_id, rol)` impide dos tutores con `rol='otro'` en el mismo caso. Es una decisión deliberada coherente con «sistema sin mantenedor»: `'otro'` cubre un rol alternativo por caso, no múltiples roles externos simultáneos. Si en el futuro se necesitan varios roles alternativos, se migra a tabla catálogo `roles` (la opción que se discutió en la revisión del esquema).
+Nota deliberada: `PRIMARY KEY (caso_id, rol)` impide dos tutores con `rol='otro'` en el mismo caso. Es una decisión deliberada coherente con «sistema sin mantenedor»: `'otro'` cubre un rol alternativo por caso, no múltiples roles externos simultáneos. Si en el futuro se necesitan varios roles alternativos, se migra a tabla catálogo `roles` conservando la trazabilidad de la decisión.
 
 ### 2.11 Vista `v_consulta_docente`
 
@@ -112,4 +133,4 @@ Nota: `PRIMARY KEY (caso_id, rol)` impide dos tutores con `rol='otro'` en el mis
 
 3. **Versión de SQLite en Windows 7:** Si se activa la rama de contingencia, verificar si SQLite ≥ 3.31 está disponible para decidir entre `periodo` generado `STORED` o `TEXT` + `CHECK`.
 
-4. **Contrato de normalización en Python:** Documentar e implementar la función compartida de normalización de cédulas entre el formulario de carga y el importador de Excel.
+4. **Contrato de normalización de cédula/RIF en la aplicación:** Documentar e implementar una función compartida para normalizar cédulas entre el formulario y el importador de Excel. Para el RIF, mantener una revisión en aplicación/importador sin convertirlo en `CHECK` rígido que bloquee cargas históricas.
