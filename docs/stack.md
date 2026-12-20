@@ -10,7 +10,7 @@
 
 ## 1. Resumen ejecutivo
 
-El principio rector de este ADR es **datos soberanos, capa delgada**: los datos son el activo que debe sobrevivir 10–20 años y la aplicación es una capa delgada sobre un esquema SQL explícito. La elección de tecnología se subordina a que el esquema, las vistas y las reglas de negocio puedan conservarse y consultarse incluso si la interfaz o el empaquetado cambian con el tiempo.
+El principio rector de este ADR es **datos soberanos, capa delgada**: los datos son el activo que debe sobrevivir 10–20 años donde no se espera mantenedor, donde es mas probable que el sistema sea reemplazado a actualizado y la aplicación es una capa delgada sobre un esquema SQL explícito. La elección de tecnología se subordina a que el esquema, las vistas y las reglas de negocio puedan conservarse y consultarse incluso si la interfaz o el empaquetado cambian con el tiempo.
 
 El stack aprobado es: **Python + uv + Tkinter/ttk + SQLite + openpyxl en modo `read_only` + ruff/typecheck/pytest + PyInstaller `--onedir`**.
 
