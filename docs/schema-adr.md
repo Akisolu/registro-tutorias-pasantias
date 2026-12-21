@@ -105,7 +105,7 @@ Esta revisión **no convierte el DDL en contrato completo de todas las reglas RN
 
 * **Por qué:** El respaldo documental depende del caso y del periodo, no es una propiedad eterna del docente. Un profesor puede tener respaldo completo en `I-2026` y pendiente en `II-2026`. Mover el campo a la tabla de asignación refleja fielmente la realidad operativa (`RF-20`, `RN-10`).
 
-* **Limitación verificada:** `respaldo_completo` tiene `DEFAULT 1`. Por ello una asignación nueva puede quedar marcada como respaldada sin que exista una verificación documental real. Definir cuándo pasa a `1`, quién valida el respaldo y cuándo queda `0` es una decisión pendiente de implementación; el valor por defecto no demuestra que RN-10 esté resuelto.
+* **Limitación verificada:** `respaldo_completo` tiene `DEFAULT 1`. Por ello una asignación nueva puede quedar marcada como respaldada sin que exista una verificación documental real. Definir cuándo pasa a `1`, quién valida el respaldo y cuándo queda `0` es una decisión pendiente de implementación; el valor por defecto no demuestra que RN-10 esté resuelto. **Regla de aplicación:** todo registro o actualización envía `0`/`1` explícitos; ninguna ruta de código depende del `DEFAULT 1` ni convierte valores de UI o Excel de forma implícita (`bool(...)`, `str` a `int`). Las transformaciones en frontera son explícitas y fallan con error claro.
 
 ### 2.10 `rol` con `CHECK` + `'otro'` y `RN-02` flexible
 
@@ -134,3 +134,5 @@ Nota deliberada: `PRIMARY KEY (caso_id, rol)` impide dos tutores con `rol='otro'
 3. **Versión de SQLite en Windows 7:** Si se activa la rama de contingencia, verificar si SQLite ≥ 3.31 está disponible para decidir entre `periodo` generado `STORED` o `TEXT` + `CHECK`.
 
 4. **Contrato de normalización de cédula/RIF en la aplicación:** Documentar e implementar una función compartida para normalizar cédulas entre el formulario y el importador de Excel. Para el RIF, mantener una revisión en aplicación/importador sin convertirlo en `CHECK` rígido que bloquee cargas históricas.
+
+5. **Validadores explícitos en la capa de aplicación:** implementar conversión y validación explícitas en las fronteras de `ports.py`, la UI y el importador de Excel (sin Pydantic, sin conversiones silenciosas y sin depender de `DEFAULT 1` en `respaldo_completo`).

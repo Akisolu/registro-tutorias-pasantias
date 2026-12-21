@@ -24,13 +24,13 @@ Aclaración importante: **RNF-09 deja el rendimiento sin especificar** (tiempos 
 
 | Componente | Elección | Alternativa descartada | Motivo principal |
 |---|---|---|---|
-| Lenguaje y entorno | Python 3.13/3.14; evitar 3.15 sin validar en las máquinas destino | Python 3.15 sin validación previa en el equipo destino | Las versiones intermedias son las que pueden probarse en el Celeron/4 GB; 3.15 no se adopta sin evidencia en destino (RNF-09, RNF-10). |
+| Lenguaje y entorno | Python 3.14 (`pyproject.toml` fija `>=3.14`; `.python-version` = 3.14); evitar 3.15 sin validar en las máquinas destino | Python 3.15 sin validación previa en el equipo destino | La configuración vigente es 3.14; 3.15 no se adopta sin evidencia en destino (RNF-09, RNF-10). |
 | Gestión de dependencias | `uv` | `pip` + `venv`; Poetry | Entorno reproducible y ligero, con menos ceremonia que Poetry en un equipo con pocas personas. |
-| Interfaz | Tkinter/ttk; prototipo `a.py` en la raíz, verificado con `ttk.Treeview`, tema `vista` con *fallback*, fuente Segoe UI con *fallback* y sin emisión de PDF | PyQt/wxPython; Web/Electron | Está en la biblioteca estándar, evita navegador y servidor y ya fue validado en el prototipo (RF-07, RF-08, RF-09, RF-14, RNF-01). |
+| Interfaz | Tkinter/ttk; prototipo `prototypes/prototype_tkinter.py`, verificado con `ttk.Treeview`, tema `vista` con *fallback*, fuente Segoe UI con *fallback* y sin emisión de PDF | PyQt/wxPython; Web/Electron | Está en la biblioteca estándar, evita navegador y servidor y ya fue validado en el prototipo (RF-07, RF-08, RF-09, RF-14, RNF-01). |
 | Base de datos | SQLite con `schema.sql` explícito, `PRAGMA foreign_keys = ON`, vistas estables y respaldo definido por la aplicación | PostgreSQL/MySQL | Un solo archivo, sin servicio ni administración; el esquema aporta estructura y claves estables, pero no implementa por sí solo todas las reglas RN ni la política operativa de respaldo (RF-01 a RF-06, RF-19, RF-20, RN-01..RN-10, RNF-06). |
 | Excel / migración | `openpyxl` con `read_only=True`; sin `pandas` en *runtime* | `pandas` en *runtime* | Lectura por *streaming* con bajo consumo de RAM frente a `pandas`, en un equipo de 4 GB (RF-13); sujeto a RA-9 pendiente. |
-| Calidad | `ruff`, `mypy`/`pyright`, `pytest` | Sin herramientas de calidad o verificación manual | Se ejecutan en desarrollo, no en el equipo destino; detectan errores antes del despliegue sin cargar la máquina del usuario. |
-| Validación | `dataclasses` y validadores puros; `pydantic` solo si se acepta el *trade-off* de arranque | `pydantic` por defecto | Los validadores puros no añaden costo de importación/arranque en el Celeron; `pydantic` queda como opción condicionada (RF-06, RF-07, RF-09, RN-02, RN-04, RN-05). |
+| Calidad | `ruff`, `ty` y `pytest`, declarados en el grupo `dev` de `pyproject.toml` | Sin herramientas de calidad o verificación manual | Se ejecutan en desarrollo, no en el equipo destino; detectan errores antes del despliegue sin cargar la máquina del usuario. |
+| Validación | `dataclasses` planos y validadores explícitos; sin `pydantic` | `pydantic` (descartado) | Sin costo de importación/arranque en el Celeron y reglas verificables. Prohibidas las conversiones implícitas o silenciosas en fronteras (`ports.py`, UI, Excel, SQLite): fallar con error claro. (RF-06, RF-07, RF-09, RN-02, RN-04, RN-05). |
 | Empaquetado | PyInstaller `--onedir`; evitar `--onefile` y *runtimes* web embebidos | PyInstaller `--onefile`; Electron/*runtimes* web | Arranque más rápido y actualización más sencilla en Celeron; sin navegador ni servidor (RF-14, RNF-01, RNF-09). |
 
 ## 3. Justificación por decisión
@@ -39,13 +39,15 @@ Aclaración importante: **RNF-09 deja el rendimiento sin especificar** (tiempos 
 
 La combinación Python + `uv` busca un entorno reproducible y ligero: la misma resolución de dependencias puede reconstruirse en desarrollo y en el equipo destino sin arrastrar una herramienta pesada. Frente a `pip` + `venv`, `uv` reduce la ceremonia de creación y sincronización; frente a Poetry, evita una capa de configuración adicional para un equipo de unas 3 personas.
 
-Se adopta **Python 3.13/3.14** y se evita **3.15 sin validar en las máquinas destino**: en un Intel Celeron ~1 GHz con 4 GB de RAM, cualquier cambio de versión debe comprobarse antes de prometerse. Como **RNF-09 no especifica rendimiento** y **RNF-10 deja freq/recuperación/contraseñas/auditoría/disponibilidad y soporte sin especificar**, no se fijan tiempos ni métricas: se elige lo que puede verificarse en destino. Como aspiración de diseño, Python y el entorno deben ser reemplazables sin afectar el contrato de datos.
+La configuración vigente fija **Python 3.14** (`requires-python = ">=3.14"`, `.python-version` = 3.14) y se evita **3.15 sin validar en las máquinas destino**: en un Intel Celeron ~1 GHz con 4 GB de RAM, cualquier cambio de versión debe comprobarse antes de prometerse. Como **RNF-09 no especifica rendimiento** y **RNF-10 deja freq/recuperación/contraseñas/auditoría/disponibilidad y soporte sin especificar**, no se fijan tiempos ni métricas: se elige lo que puede verificarse en destino. Como aspiración de diseño, Python y el entorno deben ser reemplazables sin afectar el contrato de datos.
+
+**Estado vigente de la configuración:** `pyproject.toml` declara `openpyxl>=3.1.5` como dependencia de ejecución y, en el grupo `dev`, `pytest`, `ruff` y `ty`; el lockfile `uv.lock` está presente como artefacto de reproducibilidad. No hay secciones `[tool.*]`, suite de tests, CI ni pre-commit configurados: las herramientas están declaradas, pero aún no hay comandos de verificación predefinidos.
 
 **Trazabilidad:** RNF-09 (rendimiento no especificado), RNF-10 (aspectos operativos no especificados / decisión abierta), RF-14 y RNF-01 (alcance de acceso reducido).
 
 ### 3.2 Tkinter/ttk
 
-Tkinter/ttk pertenece a la biblioteca estándar, de modo que **no se necesita navegador ni servidor**: la consulta se muestra directamente en un cuadro de escritorio. El prototipo `a.py` en la raíz fue verificado con `ttk.Treeview`, tema `vista` con *fallback* y fuente Segoe UI con *fallback*, y **sin emisión de PDF**; esa verificación reduce el riesgo de depender de una versión concreta de Tk.
+Tkinter/ttk pertenece a la biblioteca estándar, de modo que **no se necesita navegador ni servidor**: la consulta se muestra directamente en un cuadro de escritorio. El prototipo `prototypes/prototype_tkinter.py` fue verificado con `ttk.Treeview`, tema `vista` con *fallback* y fuente Segoe UI con *fallback*, y **sin emisión de PDF**; esa verificación reduce el riesgo de depender de una versión concreta de Tk.
 
 Frente a PyQt/wxPython se evita una dependencia gráfica externa y su huella; frente a Web/Electron se evita un *runtime* web y un servidor en un equipo de 4 GB. En el Celeron, importar menos módulos mejora el arranque. Para la longevidad, la interfaz es la capa delgada: si cambia, los datos y las vistas siguen intactos.
 
@@ -75,9 +77,9 @@ El modelo físico concentra cédula, nombres, apellidos, carrera, título del in
 
 ### 3.5 Calidad, tipos y validación
 
-`ruff`, `mypy`/`pyright` y `pytest` se usan **en desarrollo, no en el equipo destino**. Así se detectan errores y se valida el contrato antes del despliegue sin añadir peso al arranque del Celeron ni requerir herramientas en las máquinas de los usuarios.
+`ruff`, `ty` y `pytest` están declarados en el grupo `dev` de `pyproject.toml` y se usan **en desarrollo, no en el equipo destino**. Así se detectan errores y se valida el contrato antes del despliegue sin añadir peso al arranque del Celeron ni requerir herramientas en las máquinas de los usuarios.
 
-Para la validación se prefieren `dataclasses` y funciones/validadores puros, porque no imponen costo de importación ni arranque. `pydantic` queda **solo si se acepta el *trade-off* de arranque**: puede aportar validación declarativa, pero en un equipo de 1 GHz conviene medirlo antes de adoptarlo. La longevidad se protege manteniendo reglas explícitas y verificables, no dependiendo de una librería de validación que pueda cambiar.
+La validación usa **`dataclasses` planos y validadores explícitos**; **no se adopta `pydantic`**. Así se evita costo de importación y arranque en el Celeron y se mantienen reglas verificables sin depender de una librería que pueda cambiar. Están **prohibidas las conversiones de tipo implícitas o silenciosas** en `ports.py`, UI, Excel y SQLite: no castear `str` a `int`, no usar `bool(...)` como validación y no ocultar `None` ni vacíos. Toda transformación en una frontera debe ser explícita y fallar con error claro. `respaldo_completo` se pasa siempre como `0`/`1` explícitos, sin depender de `DEFAULT 1`.
 
 **Trazabilidad:** RF-06 (tres tutores con rol), RF-07 y RF-09 (consulta y cuadro), RN-02, RN-04 y RN-05 (reglas de tutores y consulta); RNF-09 (rendimiento no especificado).
 
@@ -97,12 +99,12 @@ Estas decisiones del ERS reducen el stack porque **prohíben** dependencias ente
 - **Sin integración con SICEU** (RNF-08) → no se incluye cliente API ni integración con ese sistema.
 - **Sin módulos de capítulos, horas, asistencia, evaluaciones ni cartas** (RF-18, RN-09) → no se construyen esos módulos.
 - **Consulta acumulada sin distinción de rol** (RF-07, RF-08, RN-04, RN-05) → una sola vista consolidada, sin filtros por tutor académico, metodológico o institucional.
-- **Estado pendiente por falta de respaldo** (RF-20, RN-10) → existe una columna en el esquema, pero `respaldo_completo` usa `DEFAULT 1`; el flujo que impida marcar respaldo completo sin verificarlo sigue pendiente.
+- **Estado pendiente por falta de respaldo** (RF-20, RN-10) → existe una columna en el esquema, pero `respaldo_completo` usa `DEFAULT 1`; el flujo que impida marcar respaldo completo sin verificarlo sigue pendiente. La aplicación debe escribir siempre `0`/`1` explícitos y no apoyarse en el valor por defecto; sigue pendiente definir quién valida el respaldo.
 - **Núcleo Turén con enfermería hospitalaria y comunitaria** (RF-17, RF-21) → se trata como regla de dominio, no como otro núcleo ni como módulos adicionales.
 
 ## 4. Riesgos y trade-offs asumidos
 
-- **Python 3.13/3.14 frente a 3.15 sin validar en máquinas destino.** Se elige lo verificable; 3.15 no se adopta sin probarlo en el Celeron/4 GB.
+- **Python 3.14 frente a 3.15 sin validar en máquinas destino.** La configuración vigente fija 3.14; 3.15 no se adopta sin probarlo en el Celeron/4 GB.
 - **Estructura real de los Excel desconocida** (ERS sección 8): no se indicó cuántos archivos hay, desde qué año ni quién los custodia, y se desconoce si comparten estructura. Dependencia de **RA-9** y de personal que reincorpore los archivos de las PC de la universidad.
 - **Ausencia de red/nube definida.** RNF-07 solo registra la preferencia de alojamiento gratuito; nube frente a operación sin conexión es **Decisión abierta** (ERS sección 9). No se diseña sincronización.
 - **RNF-09 y RNF-10 sin especificar.** No hay tiempos de respuesta, concurrencia, frecuencia de respaldo, recuperación, contraseñas, auditoría, disponibilidad ni soporte definidos; no se inventan valores.

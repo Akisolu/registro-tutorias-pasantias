@@ -1,49 +1,47 @@
 # AGENTS.md
 
-## Naturaleza del repo
+## Estado real del código
 
-- Repo principalmente de documentación, con un prototipo de UI Tkinter/`ttk` en `prototypes/prototype_tkinter.py`. Revisa `pyproject.toml` antes de afirmar qué herramientas de desarrollo están configuradas; no inventes comandos de verificación. Comprueba consistencia entre documentos y usa `git status --short`.
+- Repo principalmente documental. Lo único implementado: `schema.sql` (esquema físico vigente), `src/domain/ports.py` (dataclasses y las ABC `CasoRepository`, `ExcelReader`, `BackupStore`) y `prototypes/prototype_tkinter.py` (prototipo Tkinter/ttk con datos de ejemplo, sin SQLite ni PDF).
+- El entrypoint de `pyproject.toml` (`registro_tutorias_pasantias:main`, en `src/registro_tutorias_pasantias/__init__.py`) es un placeholder que imprime "Hello": no hay aplicación implementada.
+- Sin Pydantic: `dataclasses` planos y validadores explícitos. Prohibidas las conversiones implícitas o silenciosas (no castear `str` a `int`, no `bool(...)`, no ocultar `None`/`vacíos`) en `ports.py`, UI, Excel ni SQLite; toda transformación en frontera es explícita y falla con error claro. `respaldo_completo` se envía siempre como `0`/`1` explícitos, sin depender de `DEFAULT 1`.
+- `pyproject.toml`: build `uv_build`, `requires-python = ">=3.14"` (`.python-version` = 3.14), `openpyxl>=3.1.5` en runtime y grupo `dev` con `pytest`, `ruff` y `ty`; existe `uv.lock`. No hay configuración `[tool.*]`, suite de tests, CI ni pre-commit: las herramientas están declaradas, pero no hay comandos de verificación predefinidos.
 
 ## Estructura y configuración
 
-- `README.md` está en la raíz y enlaza los documentos principales; `docs/` contiene ERS, informe, levantamiento y ADR.
-- `schema.sql` en la raíz es el esquema autoritativo; `docs/schema.sql` es su copia documental exacta.
-- `src/domain/ports.py` contiene los contratos mínimos del dominio: dataclasses y las ABC `CasoRepository`, `ExcelReader` y `BackupStore`.
-- `.opencode/` debe permanecer en la raíz: OpenCode descubre ahí los agentes y la configuración del proyecto. No lo muevas a `docs/`.
-- `.opencode/opencode.jsonc` fija `default_agent: orchestrator`. `orchestrator` es `mode: primary`; los demás son `subagent` con `external_directory: deny` y alcance limitado al repo.
-- `planner.md` existe como subagente de solo lectura, pero `orchestrator.md` no lo incluye en su lista de delegación: invócalo explícitamente si hace falta.
+- `README.md` raíz y `docs/README.md` enlazan los documentos. `docs/` tiene ERS, Informe, Levantamiento, stack, schema-adr y su README.
+- `schema.sql` en la raíz es el único esquema físico y autoritativo; `docs/` no contiene copia del esquema.
+- `.opencode/` debe permanecer en la raíz: OpenCode descubre ahí agentes y configuración. `.opencode/opencode.jsonc` fija `default_agent: orchestrator` (primary, sin permisos de `edit`/`shell`/directorio externo). `planner.md` existe como subagente de solo lectura pero no está en la lista de delegación de `orchestrator.md`: invócalo explícitamente si hace falta.
 
-## Roles de los documentos
+## Autoridad de los documentos
 
-- `docs/Levantamiento.md` es el detalle: 75 preguntas, estados y rondas `RC-1`..`RC-12` y `RA-1`..`RA-11`. Ante duda de contenido, verifica aquí.
-- `docs/Informe.md` es la síntesis del entendimiento y la cobertura.
-- `docs/ERS.md` contiene los requisitos `RF-01`..`RF-21`, `RNF-01`..`RNF-10`, `RN-01`..`RN-10`, modelo de datos y trazabilidad.
-- `docs/stack.md` es el ADR del stack técnico (Python, uv, Tkinter/ttk, SQLite, openpyxl, PyInstaller `--onedir`) y de la contingencia Windows 7; no modifica el ERS.
-- Los cambios técnicos no modifican `docs/ERS.md`: el ERS sigue siendo la autoridad para alcance y requisitos, no para el estado de implementación.
-- Los enlaces entre documentos son relativos dentro de `docs/`; si renombras un archivo, actualiza también `README.md` y todas las referencias cruzadas.
+- `docs/Levantamiento.md`: detalle, 75 preguntas, rondas `RC-1`..`RC-12` y `RA-1`..`RA-11`. Ante duda de contenido, verifica aquí; conserva su `## Registro de cambios` (fechas UTC-04:00) al editarlo.
+- `docs/Informe.md`: síntesis del entendimiento y la cobertura.
+- `docs/ERS.md`: `RF-01`..`RF-21`, `RNF-01`..`RNF-10`, `RN-01`..`RN-10`, modelo de datos y trazabilidad; autoridad de alcance y requisitos.
+- `docs/stack.md` (ADR-001) y `docs/schema-adr.md` (ADR-002): decisiones técnicas; no modifican el ERS. Los cambios de alcance se documentan primero en `ERS.md` (y en `stack.md` si afectan tecnología) antes de tocar código.
+- Enlaces relativos dentro de `docs/`; si renombras un archivo, actualiza `README.md`, `docs/README.md` y las referencias cruzadas.
 
-## Estado técnico y principios
+## Esquema físico (verificado en `schema.sql`)
 
-- El esquema físico vigente está definido en `schema.sql`: `caso_tutores` no tiene `id` y su clave primaria compuesta es `(caso_id, rol)`; además, el esquema sí contiene `UNIQUE (caso_id, docente_id)`, cuya pertinencia para roles dobles está pendiente de confirmar. `idx_casos_lapso` indexa `(anio_academico, lapso_orden)`, `modalidad_pasantia` contiene sus valores permitidos, `periodo` es generado `STORED` y se activa `PRAGMA foreign_keys=ON`.
-- El esquema conserva `ON DELETE RESTRICT` en referencias históricas y las columnas de fecha/periodo según el diseño. No describas como “candidato” o “prototipo” lo que ya está decidido físicamente; la copia de `docs/schema.sql` debe permanecer idéntica a la raíz.
-- Principio de diseño: mantener los datos SQLite legibles y utilizables con independencia de una interfaz o runtime concretos; una aplicación futura podría sustituir a la actual, pero no es un plan ni una decisión confirmada. El horizonte de 10–20 años es una aspiración de diseño, no una garantía.
-- El esquema no configura ni adopta WAL. No usar WAL sobre SMB/almacenamiento de red para concurrencia multi-PC; hasta que se decida la topología, no presuponer acceso multi-PC concurrente a un archivo SQLite. Para Tkinter, mantener toda interacción con widgets en el hilo principal; ejecutar operaciones prolongadas en workers, devolver resultados mediante `queue.Queue` y consumirlos con `after()`. Serializar escrituras, no compartir conexiones SQLite entre hilos y manejar `busy_timeout`/`database is locked`.
-- Contingencia Windows 7, solo si se confirma ese entorno: Python 3.8.x, `venv` y `requirements-win7.txt`; no usar `uv` en esa rama. No asumir que Windows 7 ya está confirmado.
+- `caso_tutores` no tiene `id`: PK compuesta `(caso_id, rol)` y además `UNIQUE (caso_id, docente_id)`, cuya pertinencia para roles dobles sigue pendiente de confirmar.
+- `idx_casos_lapso` indexa `(anio_academico, lapso_orden)`; `modalidad_pasantia` admite solo NULL, `hospitalaria`, `comunitaria`, `no_aplica` u `otro`; `periodo` es generado `STORED` (exige SQLite >= 3.31) y se activa `PRAGMA foreign_keys = ON`.
+- Las referencias históricas usan `ON DELETE RESTRICT` (excepto `caso_tutores.caso_id`, que es CASCADE). `fecha_registro` es dato de negocio en hora local venezolana; `creado_en` es auditoría en UTC que la app convierte a UTC-04:00 al mostrar. No describas como "candidato" o "prototipo" lo que ya está decidido físicamente.
+- Principio "datos soberanos, capa delgada": el SQLite debe quedar legible sin UI ni runtime concreto. El horizonte de 10–20 años es aspiración, no garantía; una app futura que sustituya a la actual no es un plan confirmado.
+- Sin WAL: no usar WAL sobre SMB/almacenamiento de red para concurrencia multi-PC; no presuponer acceso concurrente multi-PC hasta decidir la topología. En Tkinter, widgets solo en el hilo principal; operaciones largas en workers, resultados por `queue.Queue` consumidos con `after()`; serializar escrituras, no compartir conexiones SQLite entre hilos y manejar `busy_timeout`/`database is locked`.
+- Contingencia Windows 7 solo si se confirma: Python 3.8.x, `venv`, `requirements-win7.txt`, sin `uv`; si SQLite < 3.31, sustituir `periodo` por TEXT con CHECK. No asumir que Windows 7 está confirmado.
 
-## Hechos que definen el alcance
+## Alcance y decisiones
 
-- El sistema **no emite constancias ni genera PDF**: el departamento las arma y emite manualmente (RC-10).
-- Alcance: solo el núcleo de Turén, todas sus carreras, incluida enfermería con pasantías hospitalarias y comunitarias (RC-12).
-- La carrera del estudiante y el título del informe aprobado sí se registran (RC-8 y RC-9).
-- No hay integración con SICEU, ni acceso de estudiantes, docentes o empresas; lo usarían unas 3 personas del área.
+- El sistema **no emite constancias ni genera PDF** (RC-10): el departamento las arma manualmente. Sin SICEU ni acceso de estudiantes, docentes o empresas; unas 3 personas del área.
+- Solo núcleo de Turén, todas sus carreras, incluida enfermería hospitalaria y comunitaria (RC-12). Se registran la carrera del estudiante y el título del informe aprobado (RC-8, RC-9).
 - RC-11 (quién tiene la última palabra) quedó fuera de alcance por decisión del equipo: no lo presentes como decisión abierta.
-- Siguen abiertos nube frente a operación sin conexión, quién paga el alojamiento y quién da soporte. Siguen pendientes de archivo el modelo real de constancia (RA-7) y 2 o 3 archivos Excel reales (RA-9). E7 quedó sin respuesta y CERRADA en la primera ronda; no se infiere quién valida la migración ni se reabre esa pregunta.
-- RNF-09 no especifica tiempos de respuesta ni concurrencia. RNF-10 deja sin especificar frecuencia de respaldo, recuperación, contraseñas, auditoría y disponibilidad; soporte continúa como asunto abierto. No inventes métricas ni cierres decisiones abiertas.
+- Abiertas: nube vs. operación sin conexión, quién paga el alojamiento y quién da soporte. Pendientes de archivo: modelo real de constancia (RA-7) y 2 o 3 Excel reales (RA-9). E7 quedó sin respuesta y CERRADA en la primera ronda: no infieras quién valida la migración ni reabras la pregunta.
+- RNF-09 no fija tiempos de respuesta ni concurrencia; RNF-10 no fija frecuencia de respaldo, recuperación, contraseñas, auditoría ni disponibilidad. No inventes métricas ni cierres.
 - `CERRADA` no significa `RESPONDIDA`: 52 preguntas se cerraron el 11/12/2026 sin inferir respuestas.
 
 ## Convenciones
 
-- Usa `RC-1`..`RC-7` para las confirmaciones de la segunda ronda, `RA-1`..`RA-11` para las respuestas adicionales y `RC-8`..`RC-12` para el cierre. No revivas los nombres antiguos "Confirmación" ni "Falta".
-- Fechas en UTC-04:00 (hora estándar de Venezuela); conserva el registro de cambios al modificar documentos.
+- `RC-1`..`RC-7` = confirmaciones de la segunda ronda, `RA-1`..`RA-11` = respuestas adicionales, `RC-8`..`RC-12` = cierre. No revivas "Confirmación" ni "Falta".
+- Fechas en UTC-04:00 (hora estándar de Venezuela).
 - El mensaje de WhatsApp ya no está versionado: no lo reintroduzcas ni lo cites como fuente.
-- Commits con Conventional Commits en español, por ejemplo `docs(pasantias): ...`. Rama `main`, sin remote configurado: no hagas `push`.
+- Commits con Conventional Commits en español, p. ej. `docs(pasantias): ...`. Rama `main`; existe `origin` hacia GitHub, pero **no hagas `push`** (prohibición vigente).

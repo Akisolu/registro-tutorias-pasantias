@@ -11,7 +11,7 @@ Documentación del levantamiento de información y de los requisitos del sistema
 - Cubre solo el núcleo de Turén, todas sus carreras, incluida enfermería, con pasantías hospitalarias y comunitarias.
 - Lo usarían unas 3 personas: coordinador académico, responsable de pasantías y apoyo administrativo.
 - No inscribe estudiantes, no gestiona todo el proceso de la pasantía, no se integra con SICEU y no incluye cartas de culminación ni de postulación.
-- `schema.sql` en la raíz es el esquema autoritativo; `docs/schema.sql` es su copia documental exacta. La tabla `caso_tutores` usa la clave primaria compuesta `(caso_id, rol)` y además aplica `UNIQUE (caso_id, docente_id)`, cuya pertinencia está pendiente de confirmar.
+- `schema.sql` en la raíz es el único esquema físico y autoritativo; no hay copia en `docs/`. La tabla `caso_tutores` usa la clave primaria compuesta `(caso_id, rol)` y además aplica `UNIQUE (caso_id, docente_id)`, cuya pertinencia está pendiente de confirmar.
 - El esquema es una base física vigente, no una implementación completa de todos los requisitos: RN-02 y otros controles siguen dependiendo de la aplicación o de decisiones pendientes.
 
 ## Documentos
@@ -21,7 +21,6 @@ Documentación del levantamiento de información y de los requisitos del sistema
 - [Levantamiento.md](docs/Levantamiento.md) — cuestionario original de 75 preguntas con sus estados, las rondas de confirmación RC-1 a RC-12 y RA-1 a RA-11, y el anexo de uso del cuestionario.
 - [stack.md](docs/stack.md) — ADR-001 del stack técnico y de la contingencia Windows 7.
 - [schema-adr.md](docs/schema-adr.md) — ADR-002 del esquema SQLite y de sus pendientes físicos.
-- [schema.sql](docs/schema.sql) — copia documental del esquema autoritativo en la raíz (`schema.sql`).
 
 ## Cobertura del levantamiento
 
@@ -51,7 +50,6 @@ docs/
 ├── Levantamiento.md
 ├── README.md
 ├── schema-adr.md
-├── schema.sql
 └── stack.md
 src/
 └── domain/

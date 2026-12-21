@@ -7,7 +7,9 @@ authors = [
     { name = "Akisolu", email = "miguel.morillo.dev@gmail.com" }
 ]
 requires-python = ">=3.14"
-dependencies = []
+dependencies = [
+    "openpyxl>=3.1.5",
+]
 
 [project.scripts]
 registro-tutorias-pasantias = "registro_tutorias_pasantias:main"
@@ -15,3 +17,10 @@ registro-tutorias-pasantias = "registro_tutorias_pasantias:main"
 [build-system]
 requires = ["uv_build>=0.13.4,<0.14.0"]
 build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+    "ty>=1.5.0",
+]
