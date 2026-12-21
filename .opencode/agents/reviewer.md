@@ -1,7 +1,6 @@
 ---
 description: Revisa cambios de código, busca bugs, problemas de seguridad y verifica buenas prácticas sin alterar archivos.
 mode: subagent
-model: opencode/big-pickle
 permissions:
   - action: external_directory
     resource: "*"

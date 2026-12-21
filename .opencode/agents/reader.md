@@ -1,8 +1,6 @@
 ---
 description: Subagente de solo lectura especializado en explorar repositorios grandes, buscar referencias, leer logs y sintetizar información.
 mode: subagent
-model: opencode/subq-savant-1.4-free
-color: "#92ADCA"
 permissions:
   - action: external_directory
     resource: "*"

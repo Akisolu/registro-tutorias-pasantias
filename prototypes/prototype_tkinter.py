@@ -1,5 +1,7 @@
 import tkinter as tk
-from tkinter import font as tkfont, messagebox, ttk
+from tkinter import font as tkfont
+from tkinter import messagebox, ttk
+from typing import Dict, Literal, Tuple
 
 # Datos de prueba (en producción vienen de SQLite / vista consolidada)
 SAMPLE_RECORDS = {
@@ -91,7 +93,7 @@ class ConsultaTutoriasApp(ttk.Frame):
         columns = ("estudiante", "cedula", "titulo", "periodo", "respaldo")
         self.tree = ttk.Treeview(container, columns=columns, show="headings", selectmode="browse")
 
-        headings = {
+        headings: Dict[str, Tuple[str, int, Literal["w", "center"]]] = {
             "estudiante": ("Nombre del estudiante", 210, "w"),
             "cedula": ("Cédula", 110, "center"),
             "titulo": ("Título del informe", 330, "w"),

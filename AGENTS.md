@@ -2,16 +2,17 @@
 
 ## Estado real del código
 
-- Repo principalmente documental. Lo único implementado: `schema.sql` (esquema físico vigente), `src/domain/ports.py` (dataclasses y las ABC `CasoRepository`, `ExcelReader`, `BackupStore`) y `prototypes/prototype_tkinter.py` (prototipo Tkinter/ttk con datos de ejemplo, sin SQLite ni PDF).
+- Repo principalmente documental, con un núcleo de datos implementado: `schema.sql` (esquema físico vigente), `src/domain/ports.py` (dataclasses y ABC), `src/domain/normalizacion.py` (cédula/RIF), `src/infrastructure/` (`SqliteCasoRepository`, `OpenpyxlExcelReader`, `SqliteBackupStore`) y `tests/`. `prototypes/prototype_tkinter.py` sigue siendo un prototipo con datos de ejemplo, sin SQLite ni PDF.
 - El entrypoint de `pyproject.toml` (`registro_tutorias_pasantias:main`, en `src/registro_tutorias_pasantias/__init__.py`) es un placeholder que imprime "Hello": no hay aplicación implementada.
 - Sin Pydantic: `dataclasses` planos y validadores explícitos. Prohibidas las conversiones implícitas o silenciosas (no castear `str` a `int`, no `bool(...)`, no ocultar `None`/`vacíos`) en `ports.py`, UI, Excel ni SQLite; toda transformación en frontera es explícita y falla con error claro. `respaldo_completo` se envía siempre como `0`/`1` explícitos, sin depender de `DEFAULT 1`.
-- `pyproject.toml`: build `uv_build`, `requires-python = ">=3.14"` (`.python-version` = 3.14), `openpyxl>=3.1.5` en runtime y grupo `dev` con `pytest`, `ruff` y `ty`; existe `uv.lock`. No hay configuración `[tool.*]`, suite de tests, CI ni pre-commit: las herramientas están declaradas, pero no hay comandos de verificación predefinidos.
+- `pyproject.toml`: build `uv_build`, `requires-python = ">=3.14"` (`.python-version` = 3.14), `openpyxl>=3.1.5` en runtime y grupo `dev` con `pytest`, `ruff` y `ty`; existe `uv.lock`. Hay `[tool.ruff]` (objetivo `py38` por la contingencia) y `[tool.pytest.ini_options]`, suite en `tests/`, pero aún no hay CI ni pre-commit. Verificación reproducible: `uv run ruff check .`, `uv run ty check .` y `uv run pytest`; las herramientas viven en `.venv/`, sin `PYTHONPATH` ad-hoc.
 
 ## Estructura y configuración
 
 - `README.md` raíz y `docs/README.md` enlazan los documentos. `docs/` tiene ERS, Informe, Levantamiento, stack, schema-adr y su README.
 - `schema.sql` en la raíz es el único esquema físico y autoritativo; `docs/` no contiene copia del esquema.
-- `.opencode/` debe permanecer en la raíz: OpenCode descubre ahí agentes y configuración. `.opencode/opencode.jsonc` fija `default_agent: orchestrator` (primary, sin permisos de `edit`/`shell`/directorio externo). `planner.md` existe como subagente de solo lectura pero no está en la lista de delegación de `orchestrator.md`: invócalo explícitamente si hace falta.
+- `.opencode/` debe permanecer en la raíz: OpenCode descubre ahí agentes y configuración. `.opencode/opencode.jsonc` fija `default_agent: orchestrator` (primary, sin permisos de `edit`/`shell`/directorio externo y sin modelo fijo). Están presentes los subagentes `architect`, `reader`, `reviewer`, `code-reviewer`, `silent-failure-hunter`, `doc-updater` y `planner`, todos en la lista de delegación del orquestador.
+- La memoria de este proyecto son sus documentos (`AGENTS.md`, `docs/ERS.md`, `docs/stack.md`, `docs/schema-adr.md`). No se depende de protocolos de sesión ni de comandos internos de ningún harness; ante conflicto, prevalecen las reglas de este archivo y las del repo.
 
 ## Autoridad de los documentos
 

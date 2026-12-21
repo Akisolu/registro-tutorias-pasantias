@@ -8,6 +8,9 @@
 -- ============================================================================
 
 PRAGMA foreign_keys = ON;
+-- Espera acotada ante bloqueos de escritura. Cada conexión de la aplicación
+-- fija su propio valor; este PRAGMA documenta el aplicado por el repositorio.
+PRAGMA busy_timeout = 5000;
 
 -- ----------------------------------------------------------------------------
 -- 1. Catálogo de carreras
