@@ -15,9 +15,7 @@ def _origen(tmp_path: Path, nombre: str = "casos.sqlite3") -> Path:
     ruta = tmp_path / nombre
     with closing(sqlite3.connect(ruta)) as conn:
         conn.executescript(ESQUEMA.read_text(encoding="utf-8"))
-        conn.execute(
-            "INSERT INTO carreras (nombre) VALUES ('Enfermería')"
-        )
+        conn.execute("INSERT INTO carreras (nombre) VALUES ('Enfermería')")
         conn.commit()
     return ruta
 

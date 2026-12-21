@@ -15,9 +15,7 @@ _PREFIXOS_RIF: Tuple[str, ...] = ("J", "G", "V", "E", "P")
 
 def _normalizar(valor: object, prefijos: Tuple[str, ...], nombre: str) -> str:
     if not isinstance(valor, str):
-        raise TypeError(
-            f"{nombre} debe ser str; se recibió {type(valor).__name__}"
-        )
+        raise TypeError(f"{nombre} debe ser str; se recibió {type(valor).__name__}")
     texto = valor.strip()
     if not texto:
         raise ValueError(f"{nombre} está vacío")

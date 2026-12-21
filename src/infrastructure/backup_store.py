@@ -44,9 +44,7 @@ class SqliteBackupStore(BackupStore):
         if not destino.exists():
             return destino
         for numero in range(1, 1000):
-            candidata = destino.with_name(
-                f"{destino.stem}_{numero}{destino.suffix}"
-            )
+            candidata = destino.with_name(f"{destino.stem}_{numero}{destino.suffix}")
             if not candidata.exists():
                 return candidata
         raise RuntimeError("no se encontró un nombre libre para el respaldo")
@@ -66,7 +64,9 @@ class SqliteBackupStore(BackupStore):
             # mover el archivo: ninguna operación queda pendiente sobre él.
             with ExitStack() as recursos:
                 fuente = recursos.enter_context(
-                    closing(sqlite3.connect(self._uri_solo_lectura(self.origen), uri=True))
+                    closing(
+                        sqlite3.connect(self._uri_solo_lectura(self.origen), uri=True)
+                    )
                 )
                 copia = recursos.enter_context(
                     closing(sqlite3.connect(nombre_temporal))

@@ -83,9 +83,7 @@ def test_respaldo_explicito_cero_y_uno(tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize("valor_invalido", [1, 0, "1", "true", None])
-def test_respaldo_rechaza_valores_no_bool(
-    tmp_path: Path, valor_invalido: Any
-) -> None:
+def test_respaldo_rechaza_valores_no_bool(tmp_path: Path, valor_invalido: Any) -> None:
     repo = _repo(tmp_path)
     with pytest.raises(TypeError):
         repo.registrar_caso(_caso(respaldo=valor_invalido))

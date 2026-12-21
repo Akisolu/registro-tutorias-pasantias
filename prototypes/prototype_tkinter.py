@@ -6,11 +6,29 @@ from typing import Dict, Literal, Tuple
 # Datos de prueba (en producción vienen de SQLite / vista consolidada)
 SAMPLE_RECORDS = {
     "12345678": [
-        ("Ana Pérez", "24111222", "Sistema de control de inventarios", "II-2025", "Respaldado"),
-        ("Carlos Rojas", "25333444", "Protocolo de atención primaria", "I-2026", "Respaldado"),
+        (
+            "Ana Pérez",
+            "24111222",
+            "Sistema de control de inventarios",
+            "II-2025",
+            "Respaldado",
+        ),
+        (
+            "Carlos Rojas",
+            "25333444",
+            "Protocolo de atención primaria",
+            "I-2026",
+            "Respaldado",
+        ),
     ],
     "98765432": [
-        ("Luis Mendoza", "26555666", "Gestión de citas ambulatorias", "I-2026", "Pendiente"),
+        (
+            "Luis Mendoza",
+            "26555666",
+            "Gestión de citas ambulatorias",
+            "I-2026",
+            "Pendiente",
+        ),
     ],
 }
 
@@ -77,8 +95,12 @@ class ConsultaTutoriasApp(ttk.Frame):
         entry.grid(row=0, column=1, padx=(0, 8), sticky="w")
         entry.bind("<Return>", lambda _e: self.buscar())
 
-        ttk.Button(box, text="Consultar", command=self.buscar).grid(row=0, column=2, padx=(0, 6))
-        ttk.Button(box, text="Limpiar", command=self.limpiar).grid(row=0, column=3, padx=(0, 12))
+        ttk.Button(box, text="Consultar", command=self.buscar).grid(
+            row=0, column=2, padx=(0, 6)
+        )
+        ttk.Button(box, text="Limpiar", command=self.limpiar).grid(
+            row=0, column=3, padx=(0, 12)
+        )
 
         self.status_var = tk.StringVar(value="Listo")
         ttk.Label(box, textvariable=self.status_var, style="Subtitle.TLabel").grid(
@@ -91,7 +113,9 @@ class ConsultaTutoriasApp(ttk.Frame):
         container.pack(fill="both", expand=True)
 
         columns = ("estudiante", "cedula", "titulo", "periodo", "respaldo")
-        self.tree = ttk.Treeview(container, columns=columns, show="headings", selectmode="browse")
+        self.tree = ttk.Treeview(
+            container, columns=columns, show="headings", selectmode="browse"
+        )
 
         headings: Dict[str, Tuple[str, int, Literal["w", "center"]]] = {
             "estudiante": ("Nombre del estudiante", 210, "w"),
@@ -120,9 +144,9 @@ class ConsultaTutoriasApp(ttk.Frame):
             style="Muted.TLabel",
         ).pack(side="left")
 
-        ttk.Button(footer, text="Copiar filas para apoyo manual", command=self.copiar_filas).pack(
-            side="right"
-        )
+        ttk.Button(
+            footer, text="Copiar filas para apoyo manual", command=self.copiar_filas
+        ).pack(side="right")
 
     def buscar(self) -> None:
         cedula = "".join(ch for ch in self.cedula_var.get() if ch.isdigit())
@@ -165,7 +189,9 @@ class ConsultaTutoriasApp(ttk.Frame):
 
         self.clipboard_clear()
         self.clipboard_append("\n".join(lines))
-        messagebox.showinfo("Copiado", "Filas copiadas al portapapeles (formato tabular).")
+        messagebox.showinfo(
+            "Copiado", "Filas copiadas al portapapeles (formato tabular)."
+        )
 
 
 def main() -> None:

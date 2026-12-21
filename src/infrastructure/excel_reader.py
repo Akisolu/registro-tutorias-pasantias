@@ -72,7 +72,9 @@ class OpenpyxlExcelReader(ExcelReader):
                 raise TypeError("mapa_columnas debe ser un Mapping o None")
             for clave, valor in mapa_columnas.items():
                 if not isinstance(clave, str) or not isinstance(valor, str):
-                    raise TypeError("las claves y los valores de mapa_columnas deben ser str")
+                    raise TypeError(
+                        "las claves y los valores de mapa_columnas deben ser str"
+                    )
         self.mapa_columnas = mapa_columnas
 
     def _clave(self, canonica: str) -> str:
@@ -160,7 +162,11 @@ class OpenpyxlExcelReader(ExcelReader):
 
     @classmethod
     def _entero(
-        cls, fila: Tuple[object, ...], indices: Dict[str, int], canonica: str, numero: int
+        cls,
+        fila: Tuple[object, ...],
+        indices: Dict[str, int],
+        canonica: str,
+        numero: int,
     ) -> int:
         valor = cls._valor(fila, indices, canonica, numero)
         if isinstance(valor, bool):
@@ -177,7 +183,11 @@ class OpenpyxlExcelReader(ExcelReader):
 
     @classmethod
     def _fecha(
-        cls, fila: Tuple[object, ...], indices: Dict[str, int], canonica: str, numero: int
+        cls,
+        fila: Tuple[object, ...],
+        indices: Dict[str, int],
+        canonica: str,
+        numero: int,
     ) -> str:
         valor = cls._valor(fila, indices, canonica, numero)
         if isinstance(valor, datetime):
@@ -193,7 +203,11 @@ class OpenpyxlExcelReader(ExcelReader):
 
     @classmethod
     def _respaldo(
-        cls, fila: Tuple[object, ...], indices: Dict[str, int], canonica: str, numero: int
+        cls,
+        fila: Tuple[object, ...],
+        indices: Dict[str, int],
+        canonica: str,
+        numero: int,
     ) -> bool:
         valor = cls._valor(fila, indices, canonica, numero)
         if valor is True:
@@ -214,12 +228,18 @@ class OpenpyxlExcelReader(ExcelReader):
 
     @classmethod
     def _tutor(
-        cls, fila: Tuple[object, ...], indices: Dict[str, int], numero_tutor: int, fila_numero: int
+        cls,
+        fila: Tuple[object, ...],
+        indices: Dict[str, int],
+        numero_tutor: int,
+        fila_numero: int,
     ) -> TutorAsignado:
         prefijo = f"docente_{numero_tutor}_"
         cedula = cls._texto_requerido(fila, indices, prefijo + "cedula", fila_numero)
         nombres = cls._texto_requerido(fila, indices, prefijo + "nombres", fila_numero)
-        apellidos = cls._texto_requerido(fila, indices, prefijo + "apellidos", fila_numero)
+        apellidos = cls._texto_requerido(
+            fila, indices, prefijo + "apellidos", fila_numero
+        )
         rol = cls._texto_requerido(fila, indices, prefijo + "rol", fila_numero)
         if rol not in _ROLES:
             raise ValueError(f"fila {fila_numero}: rol inválido {rol!r}")

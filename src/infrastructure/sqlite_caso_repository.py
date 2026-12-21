@@ -43,7 +43,9 @@ def _texto_opcional(valor: object, nombre: str) -> Optional[str]:
     if valor is None:
         return None
     if not isinstance(valor, str):
-        raise TypeError(f"{nombre} debe ser str o None; se recibió {type(valor).__name__}")
+        raise TypeError(
+            f"{nombre} debe ser str o None; se recibió {type(valor).__name__}"
+        )
     texto = valor.strip()
     if not texto:
         raise ValueError(f"{nombre} no puede estar vacío; use None si no aplica")
@@ -63,8 +65,7 @@ def _respaldo_a_entero(valor: object) -> int:
     if valor is False:
         return 0
     raise TypeError(
-        "respaldo_completo debe ser bool exacto; se recibió "
-        f"{type(valor).__name__}"
+        f"respaldo_completo debe ser bool exacto; se recibió {type(valor).__name__}"
     )
 
 
@@ -107,9 +108,7 @@ class SqliteCasoRepository(CasoRepository):
             self.ejecutar_script(esquema.read_text(encoding="utf-8"))
 
     def _conectar(self) -> sqlite3.Connection:
-        conn = sqlite3.connect(
-            str(self.ruta), timeout=self.busy_timeout_ms / 1000.0
-        )
+        conn = sqlite3.connect(str(self.ruta), timeout=self.busy_timeout_ms / 1000.0)
         conn.execute("PRAGMA foreign_keys = ON")
         conn.execute(f"PRAGMA busy_timeout = {self.busy_timeout_ms}")
         return conn
@@ -246,9 +245,7 @@ class SqliteCasoRepository(CasoRepository):
             empresa_id = self._id_empresa(conn, caso.empresa)
 
             tutores = tuple(caso.tutores)
-            docentes_ids = [
-                self._id_docente(conn, tutor.docente) for tutor in tutores
-            ]
+            docentes_ids = [self._id_docente(conn, tutor.docente) for tutor in tutores]
 
             cursor = conn.execute(
                 "INSERT INTO casos_pasantia (nucleo, anio_academico, lapso_orden, "
