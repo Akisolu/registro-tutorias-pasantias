@@ -310,3 +310,21 @@ class SqliteCasoRepository(CasoRepository):
             )
 
         return self._con_reintento(operacion)
+
+    def consultar_docente_por_cedula(self, cedula: str) -> Optional[Docente]:
+        cedula_canonical = normalizar_cedula(cedula)
+
+        def operacion(conn: sqlite3.Connection) -> Optional[Docente]:
+            fila = conn.execute(
+                "SELECT cedula, nombres, apellidos FROM docentes WHERE cedula = ?",
+                (cedula_canonical,),
+            ).fetchone()
+            if fila is None:
+                return None
+            return Docente(
+                cedula=_exigir_texto(fila[0], "cedula"),
+                nombres=_exigir_texto(fila[1], "nombres"),
+                apellidos=_exigir_texto(fila[2], "apellidos"),
+            )
+
+        return self._con_reintento(operacion)

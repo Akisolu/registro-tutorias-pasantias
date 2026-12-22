@@ -141,3 +141,33 @@ def test_consulta_por_cedula_docente(tmp_path: Path) -> None:
     assert resultados[0].cedula_estudiante == "V12345678"
     assert resultados[0].periodo == "I-2026"
     assert resultados[0].estado_respaldo == "Pendiente"
+
+
+def test_consultar_docente_por_cedula_existente(tmp_path: Path) -> None:
+    repo = _repo(tmp_path)
+    repo.registrar_caso(_caso())
+    docente = repo.consultar_docente_por_cedula("e-1.234.567")
+    assert docente == Docente(cedula="E1234567", nombres="Luis", apellidos="Gómez")
+
+
+def test_consultar_docente_por_cedula_inexistente(tmp_path: Path) -> None:
+    repo = _repo(tmp_path)
+    assert repo.consultar_docente_por_cedula("V-99.999.999") is None
+
+
+@pytest.mark.parametrize(
+    ("cedula_invalida", "error"),
+    [
+        ("", ValueError),
+        ("   ", ValueError),
+        ("X1234567", ValueError),
+        (1234567, TypeError),
+        (None, TypeError),
+    ],
+)
+def test_consultar_docente_por_cedula_invalida(
+    tmp_path: Path, cedula_invalida: Any, error: type[Exception]
+) -> None:
+    repo = _repo(tmp_path)
+    with pytest.raises(error):
+        repo.consultar_docente_por_cedula(cedula_invalida)

@@ -9,10 +9,10 @@ from pathlib import Path
 from queue import Empty, Queue
 from tkinter import filedialog, messagebox, ttk
 from tkinter import font as tkfont
-from typing import Callable, Dict, Literal, Sequence, Tuple, Union
+from typing import Callable, Dict, Literal, Optional, Sequence, Tuple, Union
 
 from domain.normalizacion import componer_cedula, formatear_cedula
-from domain.ports import ConsultaDocente
+from domain.ports import ConsultaDocente, Docente
 from registro_tutorias_pasantias.servicios import (
     ServicioAplicacion,
     _contar_pendientes,
@@ -23,6 +23,8 @@ _INTERVALO_AFTER_MS = 100
 
 @dataclass(frozen=True)
 class _EventoConsulta:
+    docente: Optional[Docente]
+    cedula: str
     resultados: Sequence[ConsultaDocente]
 
 
@@ -40,6 +42,26 @@ class _EventoError:
 _Evento = Union[_EventoConsulta, _EventoRespaldo, _EventoError]
 
 
+def _describir_docente(docente: Optional[Docente], cedula: str) -> str:
+    """Texto de la etiqueta del docente consultado; no consulta ni normaliza."""
+    if docente is None:
+        return f"Docente no encontrado para la cédula {formatear_cedula(cedula)}"
+    return (
+        f"Docente: {formatear_cedula(docente.cedula)} — "
+        f"{docente.nombres} {docente.apellidos}"
+    )
+
+
+def _mensaje_sin_resultados(docente: Optional[Docente], cedula: str) -> str:
+    """Mensaje de estado cuando el docente consultado no tiene registros."""
+    if docente is None:
+        return (
+            "No se encontró docente registrado con la cédula "
+            f"{formatear_cedula(cedula)}"
+        )
+    return f"Sin registros para la cédula {formatear_cedula(cedula)}"
+
+
 class VentanaAplicacion(ttk.Frame):
     """Ventana mínima: consulta por docente y respaldo manual."""
 
@@ -55,6 +77,7 @@ class VentanaAplicacion(ttk.Frame):
         self._configure_styles()
         self._build_header()
         self._build_search_bar()
+        self._build_teacher_banner()
         self._build_table()
         self._build_footer()
 
@@ -69,6 +92,11 @@ class VentanaAplicacion(ttk.Frame):
         font_family = "Segoe UI" if "Segoe UI" in tkfont.families() else "TkDefaultFont"
         style.configure("Title.TLabel", font=(font_family, 15, "bold"))
         style.configure("Subtitle.TLabel", font=(font_family, 9), foreground="#4b5563")
+        style.configure(
+            "Teacher.TLabel",
+            font=(font_family, 12, "bold"),
+            foreground="#1f4e79",
+        )
         style.configure("Muted.TLabel", font=(font_family, 8), foreground="#6b7280")
         style.configure("Card.TLabelframe", padding=12)
         style.configure("Treeview", rowheight=28, font=(font_family, 9))
@@ -119,12 +147,24 @@ class VentanaAplicacion(ttk.Frame):
         self._btn_limpiar = ttk.Button(box, text="Limpiar", command=self.limpiar)
         self._btn_limpiar.grid(row=0, column=4)
 
+        self.docente_var = tk.StringVar(master=self, value="Docente: sin consulta")
         self.status_var = tk.StringVar(master=self, value="Listo")
         ttk.Label(
             box,
             textvariable=self.status_var,
             style="Subtitle.TLabel",
         ).grid(row=1, column=0, columnspan=5, pady=(8, 0), sticky="w")
+
+    def _build_teacher_banner(self) -> None:
+        banner = ttk.Frame(self, padding=(8, 4))
+        banner.pack(fill="x", pady=(0, 4))
+        ttk.Label(
+            banner,
+            textvariable=self.docente_var,
+            style="Teacher.TLabel",
+            anchor="center",
+            padding=(8, 6),
+        ).pack(fill="x")
 
     def _build_table(self) -> None:
         container = ttk.Frame(self)
@@ -182,13 +222,15 @@ class VentanaAplicacion(ttk.Frame):
             self._mostrar_error(f"Cédula inválida: {exc}")
             return
         servicio = self._servicio
-        self._iniciar_tarea(
-            "consulta",
-            "Consultando…",
-            lambda: _EventoConsulta(
-                resultados=servicio.consultar_por_cedula_docente(cedula)
-            ),
-        )
+
+        def tarea() -> _EventoConsulta:
+            docente = servicio.consultar_docente_por_cedula(cedula)
+            resultados = servicio.consultar_por_cedula_docente(cedula)
+            return _EventoConsulta(
+                docente=docente, cedula=cedula, resultados=resultados
+            )
+
+        self._iniciar_tarea("consulta", "Consultando…", tarea)
 
     def crear_respaldo(self) -> None:
         if self._en_curso:
@@ -225,6 +267,7 @@ class VentanaAplicacion(ttk.Frame):
         self.cedula_var.set("")
         for item in self.tree.get_children():
             self.tree.delete(item)
+        self.docente_var.set("Docente: sin consulta")
         self.status_var.set("Listo")
 
     def _iniciar_tarea(
@@ -290,7 +333,7 @@ class VentanaAplicacion(ttk.Frame):
             )
             return
         if isinstance(evento, _EventoConsulta):
-            self._mostrar_resultados(evento.resultados)
+            self._mostrar_resultados(evento.docente, evento.cedula, evento.resultados)
             return
         if isinstance(evento, _EventoRespaldo):
             self.status_var.set(f"Respaldo creado: {evento.ruta_final}")
@@ -306,7 +349,13 @@ class VentanaAplicacion(ttk.Frame):
         self.status_var.set(mensaje)
         messagebox.showerror("Error", mensaje, parent=self)
 
-    def _mostrar_resultados(self, resultados: Sequence[ConsultaDocente]) -> None:
+    def _mostrar_resultados(
+        self,
+        docente: Optional[Docente],
+        cedula: str,
+        resultados: Sequence[ConsultaDocente],
+    ) -> None:
+        self.docente_var.set(_describir_docente(docente, cedula))
         filas = [
             (
                 fila.nombre_estudiante,
@@ -325,7 +374,7 @@ class VentanaAplicacion(ttk.Frame):
             self.tree.insert("", "end", values=valores)
 
         if total == 0:
-            self.status_var.set("Sin registros para la cédula consultada")
+            self.status_var.set(_mensaje_sin_resultados(docente, cedula))
             return
         if pendientes > 0:
             self.status_var.set(

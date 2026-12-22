@@ -89,6 +89,10 @@ def test_servicio_consulta_y_respaldo_no_sobrescribe(tmp_path: Path) -> None:
     ]
     assert resultados[1].titulo_informe == "Protocolo comunitario"
 
+    docente = componentes.servicio.consultar_docente_por_cedula("E-1.234.567")
+    assert docente == Docente(cedula="E1234567", nombres="Luis", apellidos="Gómez")
+    assert componentes.servicio.consultar_docente_por_cedula("V-99.999.999") is None
+
     destino = tmp_path / "respaldo.sqlite3"
     primero = componentes.servicio.crear_respaldo(destino)
     assert primero == destino
