@@ -77,6 +77,7 @@ class VentanaAplicacion(ttk.Frame):
         self._configure_styles()
         self._build_header()
         self._build_search_bar()
+        self._build_teacher_banner()
         self._build_table()
         self._build_footer()
 
@@ -91,6 +92,11 @@ class VentanaAplicacion(ttk.Frame):
         font_family = "Segoe UI" if "Segoe UI" in tkfont.families() else "TkDefaultFont"
         style.configure("Title.TLabel", font=(font_family, 15, "bold"))
         style.configure("Subtitle.TLabel", font=(font_family, 9), foreground="#4b5563")
+        style.configure(
+            "Teacher.TLabel",
+            font=(font_family, 12, "bold"),
+            foreground="#1f4e79",
+        )
         style.configure("Muted.TLabel", font=(font_family, 8), foreground="#6b7280")
         style.configure("Card.TLabelframe", padding=12)
         style.configure("Treeview", rowheight=28, font=(font_family, 9))
@@ -142,18 +148,23 @@ class VentanaAplicacion(ttk.Frame):
         self._btn_limpiar.grid(row=0, column=4)
 
         self.docente_var = tk.StringVar(master=self, value="Docente: sin consulta")
-        ttk.Label(
-            box,
-            textvariable=self.docente_var,
-            style="Subtitle.TLabel",
-        ).grid(row=1, column=0, columnspan=5, pady=(8, 0), sticky="w")
-
         self.status_var = tk.StringVar(master=self, value="Listo")
         ttk.Label(
             box,
             textvariable=self.status_var,
             style="Subtitle.TLabel",
-        ).grid(row=2, column=0, columnspan=5, pady=(2, 0), sticky="w")
+        ).grid(row=1, column=0, columnspan=5, pady=(8, 0), sticky="w")
+
+    def _build_teacher_banner(self) -> None:
+        banner = ttk.Frame(self, padding=(8, 4))
+        banner.pack(fill="x", pady=(0, 4))
+        ttk.Label(
+            banner,
+            textvariable=self.docente_var,
+            style="Teacher.TLabel",
+            anchor="center",
+            padding=(8, 6),
+        ).pack(fill="x")
 
     def _build_table(self) -> None:
         container = ttk.Frame(self)
