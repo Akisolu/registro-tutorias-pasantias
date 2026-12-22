@@ -1,9 +1,10 @@
 """Normalización pura de cédulas y RIF venezolanos.
 
 La forma canónica es prefijo en mayúscula seguido de dígitos sin separadores
-(por ejemplo, ``V12345678``). El formateo visual (``V-12.345.678``) es
-responsabilidad de la UI. No se valida el dígito de control del RIF: el
-esquema conserva valores históricos y la revisión queda en el departamento.
+(por ejemplo, ``V12345678``). El formateo visual (``V-12.345.678``) se ofrece
+como función pura en este módulo para que la UI no duplique reglas. No se
+valida el dígito de control del RIF: el esquema conserva valores históricos y
+la revisión queda en el departamento.
 """
 
 from typing import Tuple
@@ -39,6 +40,19 @@ def _normalizar(valor: object, prefijos: Tuple[str, ...], nombre: str) -> str:
 def normalizar_cedula(valor: object) -> str:
     """Devuelve la cédula canónica; falla con error claro si no es válida."""
     return _normalizar(valor, _PREFIXOS_CEDULA, "cédula")
+
+
+def formatear_cedula(valor: object) -> str:
+    """Devuelve la cédula canónica con separadores visuales (``V-12.345.678``)."""
+    canonica = normalizar_cedula(valor)
+    prefijo = canonica[0]
+    digitos = canonica[1:]
+    grupos = []
+    while len(digitos) > 3:
+        grupos.append(digitos[-3:])
+        digitos = digitos[:-3]
+    grupos.append(digitos)
+    return f"{prefijo}-{'.'.join(reversed(grupos))}"
 
 
 def normalizar_rif(valor: object) -> str:

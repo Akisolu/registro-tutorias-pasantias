@@ -14,6 +14,50 @@ Documentación del levantamiento de información y de los requisitos del sistema
 - `schema.sql` en la raíz es el único esquema físico y autoritativo; no hay copia en `docs/`. La tabla `caso_tutores` usa la clave primaria compuesta `(caso_id, rol)` y además aplica `UNIQUE (caso_id, docente_id)`, cuya pertinencia está pendiente de confirmar.
 - El esquema es una base física vigente, no una implementación completa de todos los requisitos: RN-02 y otros controles siguen dependiendo de la aplicación o de decisiones pendientes.
 
+## Aplicación de escritorio
+
+La aplicación implementada está en `src/registro_tutorias_pasantias/` y se abre con:
+
+```
+uv run registro-tutorias-pasantias
+```
+
+Hoy permite consultar por cédula del docente contra la vista `v_consulta_docente` y muestra los periodos acumulados en un cuadro de 4 columnas (estudiante, cédula, título del informe y periodo), con un resumen de registros y pendientes. También ofrece respaldo manual de la base con `SqliteBackupStore`, que nunca sobrescribe un respaldo existente y muestra la ruta final creada. No emite constancias ni genera PDF, y la UI actual todavía no importa Excel (existe el adaptador `OpenpyxlExcelReader`, sin conexión en la ventana).
+
+Configuración:
+
+- `REGISTRO_TUTORIAS_DB`: ruta de la base SQLite; por defecto `datos/registro_tutorias.sqlite3` en la raíz del repo. Se rechaza si está vacía o tiene espacios al inicio o al final.
+- `REGISTRO_TUTORIAS_ESQUEMA`: ruta de `schema.sql`; por defecto `schema.sql` en la raíz.
+- Si la base no existe, se crea aplicando el esquema. Si ya existe, no se vuelve a aplicar: se valida contra `sqlite_master` que contenga `casos_pasantia`, `caso_tutores` y `v_consulta_docente`, y si falta algo la app falla con error claro. `/datos/` está en `.gitignore`.
+
+### Datos ficticios para probar
+
+`scripts/poblar_demo.py` (con `src/registro_tutorias_pasantias/datos_demo.py`) crea una base con datos ficticios deterministas:
+
+```
+uv run python scripts/poblar_demo.py [--db RUTA] [--esquema RUTA] [--sobrescribir]
+```
+
+Sin argumentos puebla la misma base por defecto de la app. Nunca reemplaza una base existente sin `--sobrescribir`. El dataset tiene 14 casos, 10 estudiantes, 4 carreras (incluida Enfermería), 4 empresas, años 2023-2025, ambos lapsos, modalidades `hospitalaria`, `comunitaria`, `no_aplica` y `otro`, y respaldos `Respaldado`/`Pendiente` mezclados. Docentes ficticios para consultar:
+
+| Cédula | Docente |
+|---|---|
+| V-90.000.001 | Ana Ficticia Demo |
+| V-90.000.002 | Luis Ejemplo Prueba |
+| E-90.000.003 | Elena Muestra Ficticia |
+| V-90.000.004 | Carlos Simulado Demo |
+
+### Verificación local
+
+```
+uv run ruff check .
+uv run ruff format --check .
+uv run ty check .
+uv run pytest
+```
+
+`scripts/verify.ps1` ejecuta la verificación en Windows (por defecto aplica `ruff format .`; con `-CheckFormat` valida sin modificar y con `-GitStatus` muestra el estado de git). La suite tiene 88 pruebas headless (sin ventanas Tk). No hay CI ni pre-commit configurados.
+
 ## Documentos
 
 - [ERS.md](docs/ERS.md) — especificación de requisitos de software: 21 requisitos funcionales, 10 no funcionales, 10 reglas de negocio, modelo de datos, interfaces y trazabilidad.
@@ -51,9 +95,34 @@ docs/
 ├── README.md
 ├── schema-adr.md
 └── stack.md
+scripts/
+├── poblar_demo.py
+└── verify.ps1
 src/
-└── domain/
-    └── ports.py
+├── domain/
+│   ├── normalizacion.py
+│   └── ports.py
+├── infrastructure/
+│   ├── backup_store.py
+│   ├── excel_reader.py
+│   └── sqlite_caso_repository.py
+└── registro_tutorias_pasantias/
+    ├── __init__.py
+    ├── app.py
+    ├── composition.py
+    ├── config.py
+    ├── datos_demo.py
+    ├── servicios.py
+    └── ui_ventana.py
+tests/
+├── test_app.py
+├── test_backup_store.py
+├── test_excel_reader.py
+├── test_normalizacion.py
+├── test_poblar_demo.py
+└── test_sqlite_caso_repository.py
+prototypes/
+└── prototype_tkinter.py
 .opencode/
 ├── agents/
 └── opencode.jsonc

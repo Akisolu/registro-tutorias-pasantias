@@ -2,7 +2,7 @@
 
 import pytest
 
-from domain.normalizacion import normalizar_cedula, normalizar_rif
+from domain.normalizacion import formatear_cedula, normalizar_cedula, normalizar_rif
 
 
 @pytest.mark.parametrize(
@@ -22,6 +22,26 @@ def test_normalizar_cedula(entrada: str, esperado: str) -> None:
 def test_cedula_invalida_falla_con_error_claro(entrada: object) -> None:
     with pytest.raises((ValueError, TypeError)):
         normalizar_cedula(entrada)
+
+
+@pytest.mark.parametrize(
+    "entrada,esperado",
+    [
+        ("V12345678", "V-12.345.678"),
+        (" v-12345678 ", "V-12.345.678"),
+        ("E-8.765.432", "E-8.765.432"),
+        ("V123", "V-123"),
+        ("E1", "E-1"),
+    ],
+)
+def test_formatear_cedula(entrada: str, esperado: str) -> None:
+    assert formatear_cedula(entrada) == esperado
+
+
+@pytest.mark.parametrize("entrada", ["", "   ", "X12345678", 123, None])
+def test_formatear_cedula_invalida_falla(entrada: object) -> None:
+    with pytest.raises((ValueError, TypeError)):
+        formatear_cedula(entrada)
 
 
 @pytest.mark.parametrize(

@@ -63,3 +63,35 @@ def test_destino_existente_no_se_sobrescribe(tmp_path: Path) -> None:
 def test_origen_inexistente_falla(tmp_path: Path) -> None:
     with pytest.raises(ValueError):
         SqliteBackupStore(tmp_path / "no-existe.sqlite3")
+
+
+def test_destino_directorio_falla(tmp_path: Path) -> None:
+    origen = _origen(tmp_path)
+    destino = tmp_path / "carpeta"
+    destino.mkdir()
+
+    with pytest.raises(ValueError):
+        SqliteBackupStore(origen).crear_respaldo(destino)
+
+
+def test_fallo_backup_propaga_excepcion_y_limpia_archivos(tmp_path: Path) -> None:
+    origen = tmp_path / "corrupto.sqlite3"
+    origen.write_text("esto no es una base sqlite", encoding="utf-8")
+    destino = tmp_path / "respaldo.sqlite3"
+
+    with pytest.raises(sqlite3.DatabaseError):
+        SqliteBackupStore(origen).crear_respaldo(destino)
+
+    assert not destino.exists()
+    assert list(tmp_path.glob(".respaldo-*.tmp")) == []
+    assert sorted(ruta.name for ruta in tmp_path.iterdir()) == ["corrupto.sqlite3"]
+
+
+def test_respaldo_exitoso_no_deja_temporales(tmp_path: Path) -> None:
+    origen = _origen(tmp_path)
+    destino = tmp_path / "respaldo.sqlite3"
+
+    final = SqliteBackupStore(origen).crear_respaldo(destino)
+
+    assert final == destino
+    assert list(tmp_path.glob(".respaldo-*.tmp")) == []
