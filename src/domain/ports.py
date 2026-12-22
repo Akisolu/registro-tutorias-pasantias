@@ -67,6 +67,10 @@ class CasoRepository(ABC):
     def consultar_por_cedula_docente(self, cedula: str) -> Sequence[ConsultaDocente]:
         """Devuelve todos los periodos acumulados del docente."""
 
+    @abstractmethod
+    def consultar_docente_por_cedula(self, cedula: str) -> Optional[Docente]:
+        """Devuelve el docente registrado para la cédula normalizada o None si no existe."""
+
 
 class ExcelReader(ABC):
     @abstractmethod

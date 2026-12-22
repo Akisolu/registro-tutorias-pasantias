@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Sequence, Tuple
+from typing import Optional, Sequence, Tuple
 
-from domain.ports import BackupStore, CasoRepository, ConsultaDocente
+from domain.ports import BackupStore, CasoRepository, ConsultaDocente, Docente
 
 _ESTADOS_RESPALDO_VALIDOS: Tuple[str, ...] = ("Respaldado", "Pendiente")
 
@@ -19,6 +19,9 @@ class ServicioAplicacion:
 
     def consultar_por_cedula_docente(self, cedula: str) -> Sequence[ConsultaDocente]:
         return self.repositorio.consultar_por_cedula_docente(cedula)
+
+    def consultar_docente_por_cedula(self, cedula: str) -> Optional[Docente]:
+        return self.repositorio.consultar_docente_por_cedula(cedula)
 
     def crear_respaldo(self, destino: Path) -> Path:
         return self.backup_store.crear_respaldo(destino)
