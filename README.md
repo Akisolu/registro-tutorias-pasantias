@@ -22,7 +22,7 @@ La aplicación implementada está en `src/registro_tutorias_pasantias/` y se abr
 uv run registro-tutorias-pasantias
 ```
 
-Hoy permite consultar por cédula del docente contra la vista `v_consulta_docente` y muestra los periodos acumulados en un cuadro de 4 columnas (estudiante, cédula, título del informe y periodo), con un resumen de registros y pendientes. También ofrece respaldo manual de la base con `SqliteBackupStore`, que nunca sobrescribe un respaldo existente y muestra la ruta final creada. No emite constancias ni genera PDF, y la UI actual todavía no importa Excel (existe el adaptador `OpenpyxlExcelReader`, sin conexión en la ventana).
+Hoy permite consultar por cédula del docente contra la vista `v_consulta_docente`, eligiendo el prefijo `V`/`E` en un desplegable de solo lectura y escribiendo número y separadores en el campo de cédula; muestra los periodos acumulados en un cuadro de 4 columnas (estudiante, cédula, título del informe y periodo), con un resumen de registros y pendientes. También ofrece respaldo manual de la base con `SqliteBackupStore`, que nunca sobrescribe un respaldo existente y muestra la ruta final creada. No emite constancias ni genera PDF, y la UI actual todavía no importa Excel (existe el adaptador `OpenpyxlExcelReader`, sin conexión en la ventana).
 
 Configuración:
 
@@ -56,7 +56,7 @@ uv run ty check .
 uv run pytest
 ```
 
-`scripts/verify.ps1` ejecuta la verificación en Windows (por defecto aplica `ruff format .`; con `-CheckFormat` valida sin modificar y con `-GitStatus` muestra el estado de git). La suite tiene 88 pruebas headless (sin ventanas Tk). No hay CI ni pre-commit configurados.
+`scripts/verify.ps1` ejecuta la verificación en Windows (por defecto aplica `ruff format .`; con `-CheckFormat` valida sin modificar y con `-GitStatus` muestra el estado de git). La suite tiene 106 pruebas headless (sin ventanas Tk). No hay CI ni pre-commit configurados.
 
 ## Documentos
 
@@ -117,9 +117,12 @@ src/
 tests/
 ├── test_app.py
 ├── test_backup_store.py
+├── test_composition.py
+├── test_config.py
 ├── test_excel_reader.py
 ├── test_normalizacion.py
 ├── test_poblar_demo.py
+├── test_servicios.py
 └── test_sqlite_caso_repository.py
 prototypes/
 └── prototype_tkinter.py

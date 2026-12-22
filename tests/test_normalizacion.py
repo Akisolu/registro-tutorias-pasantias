@@ -1,8 +1,15 @@
 """Contratos de la normalización compartida por UI e importador."""
 
+from typing import Type
+
 import pytest
 
-from domain.normalizacion import formatear_cedula, normalizar_cedula, normalizar_rif
+from domain.normalizacion import (
+    componer_cedula,
+    formatear_cedula,
+    normalizar_cedula,
+    normalizar_rif,
+)
 
 
 @pytest.mark.parametrize(
@@ -22,6 +29,48 @@ def test_normalizar_cedula(entrada: str, esperado: str) -> None:
 def test_cedula_invalida_falla_con_error_claro(entrada: object) -> None:
     with pytest.raises((ValueError, TypeError)):
         normalizar_cedula(entrada)
+
+
+@pytest.mark.parametrize(
+    "prefijo,numero,esperado",
+    [
+        ("V", "12345678", "V12345678"),
+        ("E", " 12.345.678 ", "E12345678"),
+        ("V", "v-12.345.678", "V12345678"),
+        ("E", "E-8.765.432", "E8765432"),
+    ],
+)
+def test_componer_cedula_valida(prefijo: str, numero: str, esperado: str) -> None:
+    assert componer_cedula(prefijo, numero) == esperado
+
+
+@pytest.mark.parametrize(
+    "prefijo,numero,tipo_error,fragmento",
+    [
+        ("X", "12345678", ValueError, "prefijo"),
+        ("v", "12345678", ValueError, "prefijo"),
+        ("", "12345678", ValueError, "prefijo"),
+        (None, "12345678", TypeError, "debe ser str"),
+        (1, "12345678", TypeError, "debe ser str"),
+        ("V", "", ValueError, "vacío"),
+        ("V", "   ", ValueError, "vacío"),
+        ("V", "V", ValueError, "no contiene dígitos"),
+        ("V", None, TypeError, "debe ser str"),
+        ("V", 12345678, TypeError, "debe ser str"),
+        ("V", "V12A45", ValueError, "carácter"),
+        ("V", "X12345678", ValueError, "carácter"),
+        ("V", "E-12345678", ValueError, "use uno solo"),
+        ("E", "v-12345678", ValueError, "use uno solo"),
+    ],
+)
+def test_componer_cedula_invalida_falla_con_error_claro(
+    prefijo: object,
+    numero: object,
+    tipo_error: Type[BaseException],
+    fragmento: str,
+) -> None:
+    with pytest.raises(tipo_error, match=fragmento):
+        componer_cedula(prefijo, numero)
 
 
 @pytest.mark.parametrize(
