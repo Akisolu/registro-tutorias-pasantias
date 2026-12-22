@@ -11,7 +11,7 @@ from tkinter import filedialog, messagebox, ttk
 from tkinter import font as tkfont
 from typing import Callable, Dict, Literal, Sequence, Tuple, Union
 
-from domain.normalizacion import formatear_cedula
+from domain.normalizacion import componer_cedula, formatear_cedula
 from domain.ports import ConsultaDocente
 from registro_tutorias_pasantias.servicios import (
     ServicioAplicacion,
@@ -98,23 +98,33 @@ class VentanaAplicacion(ttk.Frame):
 
         ttk.Label(box, text="Cédula:").grid(row=0, column=0, padx=(0, 8), sticky="w")
 
+        self.prefijo_var = tk.StringVar(master=self, value="V")
+        self._combo_prefijo = ttk.Combobox(
+            box,
+            textvariable=self.prefijo_var,
+            values=("V", "E"),
+            state="readonly",
+            width=3,
+        )
+        self._combo_prefijo.grid(row=0, column=1, padx=(0, 4), sticky="w")
+
         self.cedula_var = tk.StringVar(master=self)
-        self._entry_cedula = ttk.Entry(box, textvariable=self.cedula_var, width=22)
-        self._entry_cedula.grid(row=0, column=1, padx=(0, 8), sticky="w")
+        self._entry_cedula = ttk.Entry(box, textvariable=self.cedula_var, width=20)
+        self._entry_cedula.grid(row=0, column=2, padx=(0, 8), sticky="w")
         self._entry_cedula.bind("<Return>", lambda _evento: self.consultar())
 
         self._btn_consultar = ttk.Button(box, text="Consultar", command=self.consultar)
-        self._btn_consultar.grid(row=0, column=2, padx=(0, 6))
+        self._btn_consultar.grid(row=0, column=3, padx=(0, 6))
 
         self._btn_limpiar = ttk.Button(box, text="Limpiar", command=self.limpiar)
-        self._btn_limpiar.grid(row=0, column=3)
+        self._btn_limpiar.grid(row=0, column=4)
 
         self.status_var = tk.StringVar(master=self, value="Listo")
         ttk.Label(
             box,
             textvariable=self.status_var,
             style="Subtitle.TLabel",
-        ).grid(row=1, column=0, columnspan=4, pady=(8, 0), sticky="w")
+        ).grid(row=1, column=0, columnspan=5, pady=(8, 0), sticky="w")
 
     def _build_table(self) -> None:
         container = ttk.Frame(self)
@@ -157,6 +167,7 @@ class VentanaAplicacion(ttk.Frame):
 
     def _establecer_controles(self, habilitados: bool) -> None:
         estado = "normal" if habilitados else "disabled"
+        self._combo_prefijo.configure(state="readonly" if habilitados else "disabled")
         self._entry_cedula.configure(state=estado)
         self._btn_consultar.configure(state=estado)
         self._btn_limpiar.configure(state=estado)
@@ -165,7 +176,11 @@ class VentanaAplicacion(ttk.Frame):
     def consultar(self) -> None:
         if self._en_curso:
             return
-        cedula = self.cedula_var.get()
+        try:
+            cedula = componer_cedula(self.prefijo_var.get(), self.cedula_var.get())
+        except (TypeError, ValueError) as exc:
+            self._mostrar_error(f"Cédula inválida: {exc}")
+            return
         servicio = self._servicio
         self._iniciar_tarea(
             "consulta",

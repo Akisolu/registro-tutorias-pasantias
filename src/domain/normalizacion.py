@@ -42,6 +42,36 @@ def normalizar_cedula(valor: object) -> str:
     return _normalizar(valor, _PREFIXOS_CEDULA, "cédula")
 
 
+def componer_cedula(prefijo: object, numero: object) -> str:
+    """Compone prefijo seleccionado y número escrito por el usuario.
+
+    Si ``numero`` ya trae un prefijo V/E, debe coincidir con ``prefijo``.
+    La validación de dígitos y separadores se delega en ``normalizar_cedula``.
+    """
+    if not isinstance(prefijo, str):
+        raise TypeError(f"prefijo debe ser str; se recibió {type(prefijo).__name__}")
+    if prefijo not in _PREFIXOS_CEDULA:
+        raise ValueError(
+            f"prefijo {prefijo!r} inválido; se esperaba uno de {_PREFIXOS_CEDULA}"
+        )
+    if not isinstance(numero, str):
+        raise TypeError(
+            f"número de cédula debe ser str; se recibió {type(numero).__name__}"
+        )
+    texto = numero.strip()
+    if not texto:
+        raise ValueError("número de cédula está vacío")
+    primero = texto[0].upper()
+    if primero in _PREFIXOS_CEDULA:
+        if primero != prefijo:
+            raise ValueError(
+                f"el número trae prefijo {primero!r}, pero el prefijo "
+                f"seleccionado es {prefijo!r}; use uno solo"
+            )
+        return normalizar_cedula(texto)
+    return normalizar_cedula(prefijo + texto)
+
+
 def formatear_cedula(valor: object) -> str:
     """Devuelve la cédula canónica con separadores visuales (``V-12.345.678``)."""
     canonica = normalizar_cedula(valor)
